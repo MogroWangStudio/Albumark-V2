@@ -56,26 +56,27 @@ class _AlbumarkAppState extends ConsumerState<AlbumarkApp>
               : AppThemeId.light)
         : settings.theme;
 
-    return I18nScope(
-      locale: settings.locale,
-      child: UiScale(
-        zoom: settings.uiZoom,
-        child: MaterialApp(
-          title: 'Albumark',
-          debugShowCheckedModeBanner: false,
-          theme: buildAppTheme(
-            id: themeId,
-            uiZoom: settings.uiZoom,
-            fontFamily: settings.fontFamily,
-          ),
-          locale: settings.locale.locale,
-          supportedLocales: [for (final l in AppLocale.values) l.locale],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          builder: (context, child) =>
-              _Overlays(child: child ?? const SizedBox.shrink()),
-          home: const AppShell(),
+    // 语言与缩放放在 MaterialApp.builder 里（包住 Navigator）：这样弹窗、浮层菜单
+    // 这些压在 Navigator 上的路由同样能读到 uiZoom 与当前语言
+    return MaterialApp(
+      title: 'Albumark V2',
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(
+        id: themeId,
+        uiZoom: settings.uiZoom,
+        fontFamily: settings.fontFamily,
+      ),
+      locale: settings.locale.locale,
+      supportedLocales: [for (final l in AppLocale.values) l.locale],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => I18nScope(
+        locale: settings.locale,
+        child: UiScale(
+          zoom: settings.uiZoom,
+          child: _Overlays(child: child ?? const SizedBox.shrink()),
         ),
       ),
+      home: const AppShell(),
     );
   }
 }

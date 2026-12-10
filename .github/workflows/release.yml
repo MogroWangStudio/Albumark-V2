@@ -19,13 +19,16 @@ name: Release
 # 幂等性：tag 已存在则跳过创建（不移动 tag），Release 已存在则把产物
 # 塞进去（--clobber 覆盖同名文件）并按 tag 纠正渠道标记。
 #
-# 产物统一为三个平台的 zip 压缩包：包名 = Albumark_{版本}_{平台架构}.zip（版本进包名，
-# 便于客户端核对版本与平台），包内安装包固定叫 Albumark.exe / .dmg / .apk。
+# 产物统一为三个平台的 zip 压缩包：包名 = AlbumarkV2_{版本}_{平台架构}.zip（版本进包名，
+# 便于客户端核对版本与平台），包内安装包固定叫 AlbumarkV2.exe / .dmg / .apk。
 # 客户端按 Release 实际产物名反查平台与版本（core/updater.dart），不再硬拼文件名。
 
 on:
   push:
     branches: [main]
+    # 只在版本号变化（pubspec.yaml 被改）时跑发布：日常代码推送交给 build.yml
+    paths:
+      - pubspec.yaml
   workflow_dispatch:
     inputs:
       macos_runner:
@@ -138,7 +141,7 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "${TAG}" -m "Albumark ${VERSION}"
+            git tag -a "${TAG}" -m "Albumark V2 ${VERSION}"
             git push origin "${TAG}"
           fi
 
@@ -214,18 +217,17 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
           $src = "build/windows/x64/runner/Release"
-          if (-not (Test-Path "$src/albumark.exe")) { throw "未找到 albumark.exe" }
-          # 包内可执行程序固定叫 Albumark.exe（不带版本号），版本号只进压缩包名
+          if (-not (Test-Path "$src/AlbumarkV2.exe")) { throw "未找到 AlbumarkV2.exe" }
+          # 包内可执行程序固定叫 AlbumarkV2.exe（不带版本号），版本号只进压缩包名
           Copy-Item "$src/*" artifacts/ -Recurse -Force
-          Rename-Item artifacts/albumark.exe Albumark.exe
           Compress-Archive -Path "artifacts/*" `
-            -DestinationPath "artifacts/Albumark_${{ needs.prepare.outputs.version }}_windows-x64.zip" -Force
+            -DestinationPath "artifacts/AlbumarkV2_${{ needs.prepare.outputs.version }}_windows-x64.zip" -Force
           # 只发布压缩包：删掉用于打包的裸文件，避免 Release 里多出散装文件
           Get-ChildItem artifacts -Exclude *.zip | Remove-Item -Recurse -Force
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Albumark-${{ needs.prepare.outputs.version }}-windows-x64
+          name: AlbumarkV2-${{ needs.prepare.outputs.version }}-windows-x64
           path: artifacts/*
           if-no-files-found: error
 
@@ -267,26 +269,26 @@ jobs:
       - name: 打包 DMG（含「修复已损坏提示」脚本）
         run: |
           set -euo pipefail
-          APP="build/macos/Build/Products/Release/Albumark.app"
-          [ -d "$APP" ] || { echo "未找到 Albumark.app" >&2; exit 1; }
+          APP="build/macos/Build/Products/Release/AlbumarkV2.app"
+          [ -d "$APP" ] || { echo "未找到 AlbumarkV2.app" >&2; exit 1; }
           STAGE="$(mktemp -d)/dmg"
           mkdir -p "$STAGE"
           cp -R "$APP" "$STAGE/"
           install -m 0755 "scripts/修复已损坏提示.command" "$STAGE/修复已损坏提示.command"
           mkdir -p artifacts
-          hdiutil create -volname "Albumark" -srcfolder "$STAGE" -ov -format UDZO \
-            "artifacts/Albumark.dmg"
+          hdiutil create -volname "AlbumarkV2" -srcfolder "$STAGE" -ov -format UDZO \
+            "artifacts/AlbumarkV2.dmg"
 
       - name: 整理产物
         run: |
           set -euo pipefail
-          # 包内安装包固定叫 Albumark.dmg（不带版本号），版本号只进压缩包名
-          zip -j "artifacts/Albumark_${{ needs.prepare.outputs.version }}_macos-arm64.zip" artifacts/Albumark.dmg
-          rm artifacts/Albumark.dmg
+          # 包内安装包固定叫 AlbumarkV2.dmg（不带版本号），版本号只进压缩包名
+          zip -j "artifacts/AlbumarkV2_${{ needs.prepare.outputs.version }}_macos-arm64.zip" artifacts/AlbumarkV2.dmg
+          rm artifacts/AlbumarkV2.dmg
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Albumark-${{ needs.prepare.outputs.version }}-macos-arm64
+          name: AlbumarkV2-${{ needs.prepare.outputs.version }}-macos-arm64
           path: artifacts/*
           if-no-files-found: error
 
@@ -338,14 +340,14 @@ jobs:
           mkdir -p artifacts
           APK="build/app/outputs/flutter-apk/app-release.apk"
           [ -f "$APK" ] || { echo "未找到 release APK" >&2; exit 1; }
-          # 包内安装包固定叫 Albumark.apk（不带版本号），版本号只进压缩包名
-          cp "$APK" artifacts/Albumark.apk
-          zip -j "artifacts/Albumark_${{ needs.prepare.outputs.version }}_android.zip" artifacts/Albumark.apk
-          rm artifacts/Albumark.apk
+          # 包内安装包固定叫 AlbumarkV2.apk（不带版本号），版本号只进压缩包名
+          cp "$APK" artifacts/AlbumarkV2.apk
+          zip -j "artifacts/AlbumarkV2_${{ needs.prepare.outputs.version }}_android.zip" artifacts/AlbumarkV2.apk
+          rm artifacts/AlbumarkV2.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Albumark-${{ needs.prepare.outputs.version }}-android-apk
+          name: AlbumarkV2-${{ needs.prepare.outputs.version }}-android-apk
           path: artifacts/*
           if-no-files-found: error
 
@@ -389,7 +391,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TITLE="Albumark ${RELEASE_TAG#v}"
+          TITLE="Albumark V2 ${RELEASE_TAG#v}"
           if gh release view "${RELEASE_TAG}" > /dev/null 2>&1; then
             # 同 tag 的 Release 已存在（手动预建 / 上次中途失败）：不重建，
             # 只把产物塞进去（--clobber 覆盖同名文件），渠道标记以 tag 为准纠正。

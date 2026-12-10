@@ -5,8 +5,8 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-// 对齐 V1 src-tauri/tauri.conf.json 的 productName / mainBinaryName。
-PRODUCT_NAME = Albumark
+// V1 是 Albumark；V2 加后缀，两个版本可以并排安装、互不覆盖。
+PRODUCT_NAME = AlbumarkV2
 
 // The application's bundle identifier
 PRODUCT_BUNDLE_IDENTIFIER = com.mws.albumark

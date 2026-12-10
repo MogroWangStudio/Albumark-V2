@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "MogroWang Studio" "\0"
-            VALUE "FileDescription", "Albumark" "\0"
+            VALUE "FileDescription", "Albumark V2" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "Albumark" "\0"
+            VALUE "InternalName", "AlbumarkV2" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 MogroWang Studio. All rights reserved." "\0"
-            VALUE "OriginalFilename", "Albumark.exe" "\0"
-            VALUE "ProductName", "Albumark" "\0"
+            VALUE "OriginalFilename", "AlbumarkV2.exe" "\0"
+            VALUE "ProductName", "AlbumarkV2" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

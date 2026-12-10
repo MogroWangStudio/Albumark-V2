@@ -1,7 +1,17 @@
 name: Build
 
-# 纯手动构建校验：日常推送不再触发（发布走 release.yml，按版本号自动构建上传）
+# 构建校验 + 可下载产物：推送到 main 自动执行，也可手动触发
+# （Actions → Build → Run workflow）。
+#
+# 与 release.yml 的分工：这里只把三平台产物挂到 Actions 的 Artifacts 上，不发 Release；
+# 正式发布由 release.yml 按版本号执行（推送只改代码、不动 pubspec 时不会触发发布）。
+#
+# 产物命名统一带 V2：压缩包 AlbumarkV2_<版本>_<平台>.zip，包内安装包固定叫
+# AlbumarkV2.exe / AlbumarkV2.dmg / AlbumarkV2.apk。
+
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -12,8 +22,29 @@ env:
   FLUTTER_VERSION: '3.50.2'
 
 jobs:
+  # 先做静态检查：类型 / 导入错误在一分钟内暴露，不必等三平台编译跑完
+  analyze:
+    name: 静态分析
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: 安装依赖
+        run: flutter pub get
+
+      - name: 静态分析
+        run: flutter analyze --no-fatal-infos
+
   windows-x64-portable:
     name: Windows x64 便携版
+    needs: analyze
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -78,9 +109,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path dist-portable | Out-Null
           $src = "build/windows/x64/runner/Release"
-          if (-not (Test-Path "$src/albumark.exe")) { throw "未找到 albumark.exe" }
+          if (-not (Test-Path "$src/AlbumarkV2.exe")) { throw "未找到 AlbumarkV2.exe" }
           Copy-Item "$src/*" dist-portable/ -Recurse -Force
-          Rename-Item dist-portable/albumark.exe Albumark.exe
           Compress-Archive -Path "dist-portable/*" `
             -DestinationPath "dist-portable/AlbumarkV2_$env:VERSION_windows-x64.zip" -Force
 
@@ -92,6 +122,7 @@ jobs:
 
   macos-arm64:
     name: macOS arm64
+    needs: analyze
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -123,15 +154,15 @@ jobs:
       - name: 打包 DMG（含「修复已损坏提示」脚本）
         run: |
           set -euo pipefail
-          APP="build/macos/Build/Products/Release/Albumark.app"
-          [ -d "$APP" ] || { echo "未找到 Albumark.app" >&2; exit 1; }
+          APP="build/macos/Build/Products/Release/AlbumarkV2.app"
+          [ -d "$APP" ] || { echo "未找到 AlbumarkV2.app" >&2; exit 1; }
           STAGE="$(mktemp -d)/dmg"
           mkdir -p "$STAGE"
           cp -R "$APP" "$STAGE/"
           install -m 0755 "scripts/修复已损坏提示.command" "$STAGE/修复已损坏提示.command"
           mkdir -p artifacts
-          hdiutil create -volname "Albumark" -srcfolder "$STAGE" -ov -format UDZO \
-            "artifacts/Albumark.dmg"
+          hdiutil create -volname "AlbumarkV2" -srcfolder "$STAGE" -ov -format UDZO \
+            "artifacts/AlbumarkV2.dmg"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -141,6 +172,7 @@ jobs:
 
   android:
     name: Android APK
+    needs: analyze
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -179,8 +211,14 @@ jobs:
       - name: 构建已签名 release APK
         run: flutter build apk --release
 
+      - name: 收集产物
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          cp build/app/outputs/flutter-apk/app-release.apk artifacts/AlbumarkV2.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: AlbumarkV2-${{ env.VERSION }}-android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: artifacts/AlbumarkV2.apk
           if-no-files-found: error
