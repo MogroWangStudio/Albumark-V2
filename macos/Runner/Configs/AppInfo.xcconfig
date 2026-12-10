@@ -11,9 +11,9 @@ PRODUCT_NAME = Albumark
 // The application's bundle identifier
 PRODUCT_BUNDLE_IDENTIFIER = com.mws.albumark
 
-// 最低系统版本：V1 未显式声明（Tauri 2 默认 10.15），按约定取 11.0。
-// 注意 project.pbxproj 的工程级默认值仍是模板的 12.0，本文件覆盖 Runner 目标。
-MACOSX_DEPLOYMENT_TARGET = 11.0
+// 最低系统版本：Flutter 3.50 的下限就是 12.0（低于它会被工具链自动迁移），
+// file_selector_macos 也要求 12.0。工程级默认同样是 12.0，这里显式写一遍。
+MACOSX_DEPLOYMENT_TARGET = 12.0
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 MogroWang Studio. All rights reserved.
