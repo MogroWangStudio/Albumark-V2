@@ -19,6 +19,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 新版 windows-latest 镜像（2026-12-07 起）不再自带 unzip，
+      # flutter-action 解压 Flutter SDK 时会直接失败（unzip: command not found）。
+      - name: 补齐 unzip
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then exit 0; fi
+          if choco install unzip -y --no-progress && hash -r && command -v unzip >/dev/null 2>&1; then
+            exit 0
+          fi
+          echo "choco 装不上，改用 7-Zip 垫片"
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/unzip" <<'SH'
+          #!/bin/sh
+          # flutter-action 只会这样调用：unzip -q -o <archive> -d <dest>
+          archive=""
+          dest="."
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              -d) dest="$2"; shift 2 ;;
+              -*) shift ;;
+              *) archive="$1"; shift ;;
+            esac
+          done
+          if command -v 7z >/dev/null 2>&1; then
+            7z x -y "-o$dest" "$archive" >/dev/null
+          else
+            "/c/Program Files/7-Zip/7z.exe" x -y "-o$dest" "$archive" >/dev/null
+          fi
+          SH
+          chmod +x "$RUNNER_TEMP/bin/unzip"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
