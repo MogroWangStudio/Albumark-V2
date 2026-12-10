@@ -1,0 +1,33 @@
+name: albumark
+description: "辑印 Albumark —— 轻量、本地优先的图像批量水印与快速辑录工具"
+version: 0.1.0+1
+publish_to: none
+
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_rust_bridge: 2.13.0
+  intl: any
+  albumark_core: { path: rust_builder }
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
+  flutter_riverpod: ^3.5.0
+  lucide_icons_flutter: ^4.0.5
+  path: ^1.9.1
+  file_selector: ^1.1.0
+  share_plus: ^13.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # analysis_options.yaml 顶部 include 了 package:flutter_lints/flutter.yaml
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

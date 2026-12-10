@@ -1,0 +1,52 @@
+# ===== Flutter / Dart =====
+.dart_tool/
+.packages
+build/
+.pub/
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+# 生成的桥接代码默认随仓库提交（见 agent.md「Rust 桥接」），本地重新生成时会被覆盖
+# 若某次调试需要临时忽略，取消下一行注释
+# lib/bridge/
+
+# ===== Rust =====
+rust/target/
+**/target/
+# 桥接代码生成器的中间产物
+rust/.fingerprint/
+
+# ===== Android =====
+android/.gradle/
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/captures/
+android/.cxx/
+# 发布签名：密钥文件与口令一律不入库（android/.gitignore 已覆盖，这里再兜底全仓库）
+android/key.properties
+*.jks
+*.keystore
+
+# ===== macOS / Windows =====
+macos/Flutter/ephemeral/
+macos/Flutter/GeneratedPluginRegistrant.*
+windows/flutter/ephemeral/
+windows/flutter/generated_plugin_registrant.cc
+windows/flutter/generated_plugin_registrant.h
+windows/flutter/generated_plugins.cmake
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.swp
+
+# ===== 系统与日志 =====
+.DS_Store
+*.log
+
+# ===== 本地开发工具状态 =====
+.zcode/
+.workbuddy/

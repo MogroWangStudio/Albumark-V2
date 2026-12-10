@@ -1,0 +1,19 @@
+// Application-level settings for the Runner target.
+//
+// This may be replaced with something auto-generated from metadata (e.g., pubspec.yaml) in the
+// future. If not, the values below would default to using the project name when this becomes a
+// 'flutter create' template.
+
+// The application's name. By default this is also the title of the Flutter window.
+// 对齐 V1 src-tauri/tauri.conf.json 的 productName / mainBinaryName。
+PRODUCT_NAME = Albumark
+
+// The application's bundle identifier
+PRODUCT_BUNDLE_IDENTIFIER = com.mws.albumark
+
+// 最低系统版本：V1 未显式声明（Tauri 2 默认 10.15），按约定取 11.0。
+// 注意 project.pbxproj 的工程级默认值仍是模板的 12.0，本文件覆盖 Runner 目标。
+MACOSX_DEPLOYMENT_TARGET = 11.0
+
+// The copyright displayed in application information
+PRODUCT_COPYRIGHT = Copyright © 2026 MogroWang Studio. All rights reserved.

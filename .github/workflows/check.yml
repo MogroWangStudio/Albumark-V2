@@ -1,0 +1,72 @@
+name: Check
+
+# 静态校验：只在 PR 与手动触发时跑（日常推送不触发，避免和发布流水线抢资源）。
+#   · flutter analyze —— Dart 侧类型与 lint
+#   · dart format    —— 格式一致性
+#   · cargo clippy   —— Rust 侧 lint
+#   · cargo test     —— Rust 侧单元测试（几何 / 影调曲线 / 版本比较等纯逻辑）
+#   · version.mjs --check —— 版本号四处同步
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+
+jobs:
+  dart:
+    name: Dart 分析与格式
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: 安装依赖
+        run: flutter pub get
+
+      - name: 版本号同步
+        run: node scripts/version.mjs --check
+
+      - name: 格式检查
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: 静态分析
+        run: flutter analyze --no-fatal-infos
+
+  rust:
+    name: Rust clippy 与测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: 格式检查
+        run: cargo fmt --manifest-path rust/Cargo.toml -- --check
+
+      - name: clippy
+        run: cargo clippy --manifest-path rust/Cargo.toml --all-targets -- -D warnings
+
+      - name: 单元测试
+        run: cargo test --manifest-path rust/Cargo.toml

@@ -1,0 +1,75 @@
+[package]
+name = "albumark-core"
+version = "0.1.0"
+edition = "2021"
+description = "辑印 Albumark 的图像与文件核心（Rust）"
+license = "UNLICENSED"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "staticlib", "lib"]
+name = "albumark_core"
+
+[dependencies]
+# Dart ↔ Rust 桥接（版本必须与 flutter_rust_bridge_codegen 一致）
+flutter_rust_bridge = "=2.13.0"
+
+# 图像解码 / 编码 / 缩放 / 旋转
+image = { version = "0.25", default-features = false, features = [
+    "jpeg",
+    "png",
+    "webp",
+    "tiff",
+    "bmp",
+    "gif",
+] }
+# EXIF 读写
+kamadak-exif = "0.6"
+
+# 序列化：跨桥接的复杂结构一律走 JSON 字符串（见 agent.md「Rust 桥接」）
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# ZIP 流式打包 / 解包
+zip = { version = "9", default-features = false, features = ["deflate"] }
+# 链接入库的识别码
+sha2 = "0.11"
+hex = "0.4"
+
+# 水印素材：SVG 栅格化 + 字体
+resvg = { version = "0.51", default-features = false, features = [
+    "text",
+    "fontdb",
+    "system-fonts",
+    "raster-images",
+] }
+usvg = { version = "0.51", default-features = false, features = ["text", "fontdb"] }
+ab_glyph = "0.2"
+fontdb = "0.24"
+
+# 2D 光栅化：与 resvg 共用同一版本，避免重复依赖。
+# 画布语义（混合模式、描边、阴影模糊、采样）直接对齐浏览器 Canvas 2D。
+tiny-skia = "0.12"
+
+# 导出并发 / 占用扫描并发
+rayon = "1"
+
+# 数据目录、回收站
+dirs = "7"
+trash = "5"
+
+anyhow = "1"
+thiserror = "2"
+log = "0.4"
+# 机身画幅表的型号匹配（两条规则含负向前瞻，改写成闭包，见 core/crop_factor.rs）
+regex = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[lints.rust]
+# flutter_rust_bridge 的属性宏内部用 `cfg(frb_expand)` 标记「生成代码展开」，
+# 在本 crate 里恒为假；登记一下免得刷一屏警告。
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
