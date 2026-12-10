@@ -164,10 +164,17 @@ jobs:
           hdiutil create -volname "AlbumarkV2" -srcfolder "$STAGE" -ov -format UDZO \
             "artifacts/AlbumarkV2.dmg"
 
+      - name: 收集产物
+        run: |
+          set -euo pipefail
+          # 与另外两个平台一致：安装包固定叫 AlbumarkV2.dmg，版本号只进压缩包名
+          zip -j "artifacts/AlbumarkV2_${{ env.VERSION }}_macos-arm64.zip" artifacts/AlbumarkV2.dmg
+          rm artifacts/AlbumarkV2.dmg
+
       - uses: actions/upload-artifact@v4
         with:
           name: AlbumarkV2-${{ env.VERSION }}-macos-arm64
-          path: artifacts/*.dmg
+          path: artifacts/*.zip
           if-no-files-found: error
 
   android:
@@ -215,10 +222,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
+          # 与另外两个平台一致：安装包固定叫 AlbumarkV2.apk，版本号只进压缩包名
           cp build/app/outputs/flutter-apk/app-release.apk artifacts/AlbumarkV2.apk
+          zip -j "artifacts/AlbumarkV2_${{ env.VERSION }}_android.zip" artifacts/AlbumarkV2.apk
+          rm artifacts/AlbumarkV2.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: AlbumarkV2-${{ env.VERSION }}-android-apk
-          path: artifacts/AlbumarkV2.apk
+          path: artifacts/*.zip
           if-no-files-found: error
