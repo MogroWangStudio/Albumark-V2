@@ -13,6 +13,7 @@ import '../state/history_store.dart';
 import '../state/images_store.dart';
 import '../state/settings_store.dart';
 import '../state/workspace_store.dart';
+import '../ui/export_dialog.dart';
 import '../ui/image_import.dart';
 import '../ui/library_strip.dart';
 import '../ui/settings_page.dart';
@@ -63,6 +64,10 @@ class _AppShellState extends ConsumerState<AppShell> {
                 onOpenWorkspace: _openWorkspace,
                 onImport: inProject ? () => importImages(ref) : null,
                 canImport: inProject,
+                onExport: inProject && images.items.isNotEmpty
+                    ? () => showExportDialog(context)
+                    : null,
+                canExport: inProject && images.items.isNotEmpty,
                 onSettings: () => setState(() => _settingsOpen = true),
                 canUndo: history.canUndo,
                 canRedo: history.canRedo,

@@ -22,6 +22,8 @@ class AppTitleBar extends StatelessWidget {
     this.onOpenWorkspace,
     this.onImport,
     this.canImport = false,
+    this.onExport,
+    this.canExport = false,
     this.onStudio,
     this.onSettings,
     this.canUndo = false,
@@ -40,6 +42,8 @@ class AppTitleBar extends StatelessWidget {
   final VoidCallback? onOpenWorkspace;
   final VoidCallback? onImport;
   final bool canImport;
+  final VoidCallback? onExport;
+  final bool canExport;
   final VoidCallback? onStudio;
   final VoidCallback? onSettings;
 
@@ -104,6 +108,8 @@ class AppTitleBar extends StatelessWidget {
                       onOpenWorkspace: onOpenWorkspace,
                       onImport: onImport,
                       canImport: canImport,
+                      onExport: onExport,
+                      canExport: canExport,
                       onStudio: onStudio,
                       onSettings: onSettings,
                     ),
@@ -312,6 +318,8 @@ class _ToolPill extends StatelessWidget {
     this.onOpenWorkspace,
     this.onImport,
     this.canImport = false,
+    this.onExport,
+    this.canExport = false,
     this.onStudio,
     this.onSettings,
   });
@@ -321,6 +329,8 @@ class _ToolPill extends StatelessWidget {
   final VoidCallback? onOpenWorkspace;
   final VoidCallback? onImport;
   final bool canImport;
+  final VoidCallback? onExport;
+  final bool canExport;
   final VoidCallback? onStudio;
   final VoidCallback? onSettings;
 
@@ -354,6 +364,17 @@ class _ToolPill extends StatelessWidget {
             tooltip: canImport ? importLabel : tr(context, '先进入工作区后才能导入'),
             onTap: onImport,
           ),
+          if (onExport != null) ...[
+            const _PillSeparator(),
+            _PillItem(
+              icon: LucideIcons.download,
+              label: tr(context, '导出'),
+              compact: compact,
+              enabled: canExport,
+              tooltip: tr(context, '导出照片'),
+              onTap: onExport,
+            ),
+          ],
           // 水印工作室还没接入时（onStudio 为空）不显示入口，避免点开一片空白
           if (onStudio != null) ...[
             const _PillSeparator(),
