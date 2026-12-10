@@ -1,5 +1,8 @@
 [package]
-name = "albumark-core"
+# 必须与 [lib] name 一致：cargokit 用 package name 推导产物文件名
+# （libalbumark_core.a / albumark_core.dll / libalbumark_core.so），
+# 写成 albumark-core 会让它一个产物都找不到。
+name = "albumark_core"
 version = "0.1.0"
 edition = "2021"
 description = "辑印 Albumark 的图像与文件核心（Rust）"
@@ -54,15 +57,19 @@ tiny-skia = "0.12"
 # 导出并发 / 占用扫描并发
 rayon = "1"
 
-# 数据目录、回收站
+# 数据目录
 dirs = "7"
-trash = "5"
 
 anyhow = "1"
 thiserror = "2"
 log = "0.4"
 # 机身画幅表的型号匹配（两条规则含负向前瞻，改写成闭包，见 core/crop_factor.rs）
 regex = "1"
+
+# 回收站：trash crate 不支持 android 目标（编译期找不到 platform 模块），
+# 移动端没有系统回收站，这条依赖只在桌面平台参与编译。
+[target.'cfg(not(target_os = "android"))'.dependencies]
+trash = "5"
 
 [profile.release]
 opt-level = 3

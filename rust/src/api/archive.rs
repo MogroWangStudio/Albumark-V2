@@ -42,16 +42,23 @@ pub fn sanitize_dir_name(raw: String) -> String {
 /// 删除文件 / 文件夹：`use_trash` 为真时移入系统回收站（可找回），
 /// 否则直接从磁盘删除（移动端没有系统回收站）。
 pub async fn delete_path(path: String, use_trash: bool) -> Result<()> {
+    // trash crate 不支持 android 目标，所以这条分支只在桌面编译；
+    // 安卓上宁可报错也不能悄悄改成永久删除。
+    #[cfg(not(target_os = "android"))]
     if use_trash {
         trash::delete(&path).map_err(|e| anyhow!("移入回收站失败：{e}"))?;
+        return Ok(());
+    }
+    #[cfg(target_os = "android")]
+    if use_trash {
+        return Err(anyhow!("安卓没有系统回收站"));
+    }
+    let p = Path::new(&path);
+    let meta = std::fs::metadata(p).map_err(|e| anyhow!("删除失败：{e}"))?;
+    if meta.is_dir() {
+        std::fs::remove_dir_all(p).map_err(|e| anyhow!("删除失败：{e}"))?;
     } else {
-        let p = Path::new(&path);
-        let meta = std::fs::metadata(p).map_err(|e| anyhow!("删除失败：{e}"))?;
-        if meta.is_dir() {
-            std::fs::remove_dir_all(p).map_err(|e| anyhow!("删除失败：{e}"))?;
-        } else {
-            std::fs::remove_file(p).map_err(|e| anyhow!("删除失败：{e}"))?;
-        }
+        std::fs::remove_file(p).map_err(|e| anyhow!("删除失败：{e}"))?;
     }
     Ok(())
 }

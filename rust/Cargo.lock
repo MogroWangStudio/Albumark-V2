@@ -43,7 +43,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "albumark-core"
+name = "albumark_core"
 version = "0.1.0"
 dependencies = [
  "ab_glyph",

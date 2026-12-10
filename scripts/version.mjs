@@ -6,7 +6,7 @@
  *   pubspec.yaml            version: X.Y.Z+BUILD   （唯一权威来源，构建产物版本取自这里）
  *   lib/core/version.dart   const kVersion = 'X.Y.Z'
  *   rust/Cargo.toml         version = "X.Y.Z"
- *   rust/Cargo.lock         albumark-core 的 version 行
+ *   rust/Cargo.lock         albumark_core 的 version 行
  *
  * 用法：
  *   node scripts/version.mjs --get            # 输出 X.Y.Z
@@ -42,8 +42,8 @@ function cargoVersion() {
 
 function cargoLockVersion() {
   const text = read('rust/Cargo.lock')
-  // 只认 albumark-core 那一段，避免匹配到依赖的版本号
-  const m = text.match(/name\s*=\s*"albumark-core"[\s\S]{0,200}?version\s*=\s*"([^"]+)"/)
+  // 只认 albumark_core 那一段，避免匹配到依赖的版本号
+  const m = text.match(/name\s*=\s*"albumark_core"[\s\S]{0,200}?version\s*=\s*"([^"]+)"/)
   return m ? m[1] : null
 }
 
