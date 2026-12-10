@@ -108,7 +108,10 @@ pub fn anchor_point(anchor: String, img_w: f64, img_h: f64) -> String {
 /// 裁剪角度的取值范围（度）：UI 滑杆与数值框的上下限
 #[flutter_rust_bridge::frb(sync)]
 pub fn crop_rot_range() -> Vec<f64> {
-    vec![crate::core::compose::CROP_ROT_MIN, crate::core::compose::CROP_ROT_MAX]
+    vec![
+        crate::core::compose::CROP_ROT_MIN,
+        crate::core::compose::CROP_ROT_MAX,
+    ]
 }
 
 /// 「翻转 + 旋转」后的包围盒尺寸：JSON `[w, h]`（裁剪框的归一化基准）

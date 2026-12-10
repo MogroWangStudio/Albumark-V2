@@ -98,7 +98,10 @@ pub fn sanitize_dir_name(raw: &str) -> String {
 
 /// 可执行文件所在目录（便携版数据根的基准）
 pub fn platform_executable_dir() -> Option<PathBuf> {
-    std::env::current_exe().ok()?.parent().map(Path::to_path_buf)
+    std::env::current_exe()
+        .ok()?
+        .parent()
+        .map(Path::to_path_buf)
 }
 
 /// 系统应用数据目录（`<系统数据目录>/<应用标识>`）
@@ -127,7 +130,10 @@ mod tests {
         let prj = project_dir(Path::new("/work"), "旅行");
         assert_eq!(manifest_path(&prj), prj.join("albumark.json"));
         assert_eq!(images_dir(&prj), prj.join("images"));
-        assert_eq!(stored_image_path(&prj, "abc.jpg"), prj.join("images/abc.jpg"));
+        assert_eq!(
+            stored_image_path(&prj, "abc.jpg"),
+            prj.join("images/abc.jpg")
+        );
     }
 
     #[test]
@@ -143,7 +149,10 @@ mod tests {
             resolve_data_root(None, Some(&b), Some(&c)),
             Some(b.join(DATA_FOLDER))
         );
-        assert_eq!(resolve_data_root(None, None, Some(&c)), Some(c.join(DATA_FOLDER)));
+        assert_eq!(
+            resolve_data_root(None, None, Some(&c)),
+            Some(c.join(DATA_FOLDER))
+        );
         // 空路径等同未设置（V1 用真值判断）
         assert_eq!(
             resolve_data_root(Some(Path::new("")), Some(&b), Some(&c)),

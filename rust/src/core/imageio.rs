@@ -199,7 +199,10 @@ mod tests {
         img.put_pixel(1, 1, image::Rgba([1, 2, 3, 255]));
         let mut bytes = Vec::new();
         image::DynamicImage::ImageRgba8(img)
-            .write_to(&mut std::io::Cursor::new(&mut bytes), image::ImageFormat::Png)
+            .write_to(
+                &mut std::io::Cursor::new(&mut bytes),
+                image::ImageFormat::Png,
+            )
             .unwrap();
         let src = decode_bytes(&bytes, 1).unwrap();
         assert_eq!((src.width, src.height), (3, 2));

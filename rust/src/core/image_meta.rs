@@ -129,7 +129,9 @@ fn exif_orientation(bytes: &[u8], tiff: usize) -> u16 {
             return 1;
         }
         if u16_at(bytes, off, little) == Some(0x0112) {
-            return u16_at(bytes, off + 8, little).filter(|v| *v != 0).unwrap_or(1);
+            return u16_at(bytes, off + 8, little)
+                .filter(|v| *v != 0)
+                .unwrap_or(1);
         }
     }
     1
@@ -162,7 +164,10 @@ pub fn jpeg_size(bytes: &[u8]) -> Option<ImageSize> {
         let len = ((bytes[i] as usize) << 8) | bytes[i + 1] as usize;
         // EXIF 方向：第一个以 "Exif" 开头的 APP1 段（缩略图等嵌套 JPEG 在段内，扫段逻辑不会误入）
         if marker == 0xe1 && orientation == 1 && i + 8 < bytes.len() {
-            if bytes[i + 2] == 0x45 && bytes[i + 3] == 0x78 && bytes[i + 4] == 0x69 && bytes[i + 5] == 0x66
+            if bytes[i + 2] == 0x45
+                && bytes[i + 3] == 0x78
+                && bytes[i + 4] == 0x69
+                && bytes[i + 5] == 0x66
             {
                 orientation = exif_orientation(bytes, i + 8);
             }
@@ -351,11 +356,17 @@ mod tests {
 
     #[test]
     fn sniff_prefers_magic() {
-        assert_eq!(sniff_image_format(&[0xff, 0xd8, 0xff]), Some(ImageFormat::Jpg));
+        assert_eq!(
+            sniff_image_format(&[0xff, 0xd8, 0xff]),
+            Some(ImageFormat::Jpg)
+        );
         assert_eq!(sniff_image_format(&[0xff, 0xd8, 0x00]), None);
         assert_eq!(sniff_image_format(&png(1, 1)), Some(ImageFormat::Png));
         // 8 字节签名必须全对
-        assert_eq!(sniff_image_format(&[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x00]), None);
+        assert_eq!(
+            sniff_image_format(&[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x00]),
+            None
+        );
         assert_eq!(sniff_image_format(b"GIF89a"), None);
         assert_eq!(sniff_image_format(&[]), None);
     }
@@ -374,7 +385,10 @@ mod tests {
             resolve_image_format(&png(2, 2), "a.jpg"),
             Some(ImageFormat::Png)
         );
-        assert_eq!(resolve_image_format(b"nope", "a.jpg"), Some(ImageFormat::Jpg));
+        assert_eq!(
+            resolve_image_format(b"nope", "a.jpg"),
+            Some(ImageFormat::Jpg)
+        );
         assert_eq!(resolve_image_format(b"nope", "a.gif"), None);
     }
 
@@ -421,7 +435,10 @@ mod tests {
 
     #[test]
     fn png_size_reads_ihdr() {
-        assert_eq!(png_size(&png(1920, 1080)), Some(ImageSize { w: 1920, h: 1080 }));
+        assert_eq!(
+            png_size(&png(1920, 1080)),
+            Some(ImageSize { w: 1920, h: 1080 })
+        );
         assert_eq!(png_size(&png(1, 1)[..20]), None);
         let mut bad = png(10, 10);
         bad[12] = b'X';
@@ -430,8 +447,14 @@ mod tests {
 
     #[test]
     fn head_dispatch() {
-        assert_eq!(dimensions_from_head(&jpeg(10, 20, None)), Some(ImageSize { w: 10, h: 20 }));
-        assert_eq!(dimensions_from_head(&png(10, 20)), Some(ImageSize { w: 10, h: 20 }));
+        assert_eq!(
+            dimensions_from_head(&jpeg(10, 20, None)),
+            Some(ImageSize { w: 10, h: 20 })
+        );
+        assert_eq!(
+            dimensions_from_head(&png(10, 20)),
+            Some(ImageSize { w: 10, h: 20 })
+        );
         assert_eq!(dimensions_from_head(b"not an image"), None);
     }
 
@@ -440,7 +463,10 @@ mod tests {
         let mut path = std::env::temp_dir();
         path.push(format!("albumark-meta-{}.jpg", std::process::id()));
         std::fs::write(&path, jpeg(4000, 3000, Some((true, 6)))).unwrap();
-        assert_eq!(dimensions_of_file(&path), Some(ImageSize { w: 3000, h: 4000 }));
+        assert_eq!(
+            dimensions_of_file(&path),
+            Some(ImageSize { w: 3000, h: 4000 })
+        );
         std::fs::remove_file(&path).unwrap();
     }
 }

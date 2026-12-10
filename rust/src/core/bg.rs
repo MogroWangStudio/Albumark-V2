@@ -167,12 +167,7 @@ pub fn render_blurred_cover(
     src_rect: Option<[f64; 4]>,
 ) -> Pixmap {
     let blur = blur_px.max(0.0);
-    let [sx, sy, sw, sh] = src_rect.unwrap_or([
-        0.0,
-        0.0,
-        src.width() as f64,
-        src.height() as f64,
-    ]);
+    let [sx, sy, sw, sh] = src_rect.unwrap_or([0.0, 0.0, src.width() as f64, src.height() as f64]);
     // 降采样系数：模糊半径越大越不需要全分辨率，上限 4
     let ds = if blur > 8.0 {
         (blur / 8.0).clamp(1.0, 4.0)
@@ -202,13 +197,7 @@ pub fn render_blurred_cover(
     let ow = fw.round().max(1.0) as u32;
     let oh = fh.round().max(1.0) as u32;
     let mut out = Canvas::new(ow, oh);
-    out.draw_pixmap(
-        &source,
-        -blur,
-        -blur,
-        fw + blur * 2.0,
-        fh + blur * 2.0,
-    );
+    out.draw_pixmap(&source, -blur, -blur, fw + blur * 2.0, fh + blur * 2.0);
     out.into_pixmap()
 }
 
@@ -242,7 +231,13 @@ pub fn paint_overlay(canvas: &mut Canvas, bg: &BackgroundLayer, frame_w: f64, fr
     }
     canvas.save();
     canvas.set_alpha(opacity);
-    canvas.fill_rect(0.0, 0.0, frame_w, frame_h, crate::core::canvas::color_or_black(color));
+    canvas.fill_rect(
+        0.0,
+        0.0,
+        frame_w,
+        frame_h,
+        crate::core::canvas::color_or_black(color),
+    );
     canvas.restore();
 }
 
@@ -330,7 +325,13 @@ pub fn paint_border_band(photo: &Pixmap, borders: &[&BorderLayer]) -> Pixmap {
         let r = (b.right * unit).round();
         let bo = (b.bottom * unit).round();
         let l = (b.left * unit).round();
-        band.fill_rect(rx, ry, rw, t, crate::core::canvas::color_or_black(&b.color_top));
+        band.fill_rect(
+            rx,
+            ry,
+            rw,
+            t,
+            crate::core::canvas::color_or_black(&b.color_top),
+        );
         band.fill_rect(
             rx,
             ry + rh - bo,
@@ -406,10 +407,7 @@ mod tests {
         let a = border(1.0, 2.0, 3.0, 4.0);
         let b = border(10.0, 20.0, 30.0, 40.0);
         let t = border_totals(&[&a, &b]);
-        assert_eq!(
-            (t.top, t.right, t.bottom, t.left),
-            (11.0, 22.0, 33.0, 44.0)
-        );
+        assert_eq!((t.top, t.right, t.bottom, t.left), (11.0, 22.0, 33.0, 44.0));
     }
 
     #[test]
@@ -511,7 +509,11 @@ mod tests {
         let out = render_blurred_cover(&src, 60.0, 60.0, 20.0, None);
         assert_eq!((out.width(), out.height()), (60, 60));
         // 外溢一个模糊半径再裁回：边缘不因模糊变透明
-        assert!(px(&out, 0, 0)[3] > 200, "corner alpha {}", px(&out, 0, 0)[3]);
+        assert!(
+            px(&out, 0, 0)[3] > 200,
+            "corner alpha {}",
+            px(&out, 0, 0)[3]
+        );
         assert!(px(&out, 59, 59)[3] > 200);
     }
 

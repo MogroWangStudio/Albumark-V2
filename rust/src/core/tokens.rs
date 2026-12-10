@@ -17,16 +17,56 @@ pub struct TokenDef {
 
 /// 可插入水印文本的 EXIF 令牌
 pub const TOKENS: &[TokenDef] = &[
-    TokenDef { key: "Model", label: "机型", sample: "iPhone 17 Pro" },
-    TokenDef { key: "Lens", label: "镜头", sample: "6.765mm f/1.6" },
-    TokenDef { key: "Aperture", label: "光圈", sample: "f/1.6" },
-    TokenDef { key: "Shutter", label: "快门", sample: "1/120s" },
-    TokenDef { key: "ISO", label: "感光度", sample: "ISO 100" },
-    TokenDef { key: "FocalLength", label: "焦距", sample: "7mm" },
-    TokenDef { key: "FocalLength35", label: "等效焦距", sample: "24mm" },
-    TokenDef { key: "DateTime", label: "拍摄日期", sample: "2026-09-18 10:24" },
-    TokenDef { key: "Artist", label: "作者", sample: "MogroWang" },
-    TokenDef { key: "FileName", label: "文件名", sample: "DSC01234" },
+    TokenDef {
+        key: "Model",
+        label: "机型",
+        sample: "iPhone 17 Pro",
+    },
+    TokenDef {
+        key: "Lens",
+        label: "镜头",
+        sample: "6.765mm f/1.6",
+    },
+    TokenDef {
+        key: "Aperture",
+        label: "光圈",
+        sample: "f/1.6",
+    },
+    TokenDef {
+        key: "Shutter",
+        label: "快门",
+        sample: "1/120s",
+    },
+    TokenDef {
+        key: "ISO",
+        label: "感光度",
+        sample: "ISO 100",
+    },
+    TokenDef {
+        key: "FocalLength",
+        label: "焦距",
+        sample: "7mm",
+    },
+    TokenDef {
+        key: "FocalLength35",
+        label: "等效焦距",
+        sample: "24mm",
+    },
+    TokenDef {
+        key: "DateTime",
+        label: "拍摄日期",
+        sample: "2026-09-18 10:24",
+    },
+    TokenDef {
+        key: "Artist",
+        label: "作者",
+        sample: "MogroWang",
+    },
+    TokenDef {
+        key: "FileName",
+        label: "文件名",
+        sample: "DSC01234",
+    },
 ];
 
 fn js_round(v: f64) -> f64 {
@@ -151,7 +191,10 @@ mod tests {
             Some(&e),
             None,
         );
-        assert_eq!(out, "iPhone 17 Pro f/1.6 1/120s ISO 100 7mm 24mm 2026-09-18 10:24");
+        assert_eq!(
+            out,
+            "iPhone 17 Pro f/1.6 1/120s ISO 100 7mm 24mm 2026-09-18 10:24"
+        );
     }
 
     #[test]
@@ -177,15 +220,26 @@ mod tests {
         let e = sample_exif();
         assert_eq!(eq_focal_note("{FocalLength35}", Some(&e)), "");
         assert_eq!(eq_focal_note("{FocalLength}", Some(&e)), "");
-        let same = ExifSummary { focal_length: Some(24.0), focal_length35: Some(24.0), ..Default::default() };
+        let same = ExifSummary {
+            focal_length: Some(24.0),
+            focal_length35: Some(24.0),
+            ..Default::default()
+        };
         assert_eq!(eq_focal_note("{FocalLength35}", Some(&same)), "same");
-        let unknown = ExifSummary { focal_length: Some(50.0), focal_length35: None, ..Default::default() };
+        let unknown = ExifSummary {
+            focal_length: Some(50.0),
+            focal_length35: None,
+            ..Default::default()
+        };
         assert_eq!(eq_focal_note("{FocalLength35}", Some(&unknown)), "unknown");
     }
 
     #[test]
     fn missing_tokens_lists_only_used_and_unresolvable() {
-        let e = ExifSummary { model: Some("X".into()), ..Default::default() };
+        let e = ExifSummary {
+            model: Some("X".into()),
+            ..Default::default()
+        };
         let miss = missing_tokens("{Model} {ISO} {Lens}", Some(&e), None);
         let keys: Vec<&str> = miss.iter().map(|t| t.key).collect();
         assert_eq!(keys, vec!["Lens", "ISO"]);

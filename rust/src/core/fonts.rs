@@ -116,8 +116,7 @@ fn gothic_is_ja(f: &str) -> bool {
         let immediate = trimmed.starts_with("sc")
             || trimmed.starts_with("cjk")
             || trimmed.starts_with("neo")
-            || (trimmed.starts_with("pro")
-                && (trimmed.contains("gb") || trimmed.contains("cjk")));
+            || (trimmed.starts_with("pro") && (trimmed.contains("gb") || trimmed.contains("cjk")));
         if !immediate && !rest.contains("sc") {
             return true;
         }
@@ -276,7 +275,12 @@ pub fn system_database() -> Database {
     db.load_system_fonts();
     // fontdb 的 load_system_fonts 不覆盖 Android，字体在 /system/fonts
     #[cfg(target_os = "android")]
-    for dir in ["/system/fonts", "/system/font", "/product/fonts", "/data/fonts"] {
+    for dir in [
+        "/system/fonts",
+        "/system/font",
+        "/product/fonts",
+        "/data/fonts",
+    ] {
         db.load_fonts_dir(dir);
     }
     db
@@ -299,11 +303,9 @@ fn face_of(reg: &mut Registry, id: ID) -> Option<Arc<Face>> {
     if let Some(f) = reg.faces.get(&id) {
         return Some(f.clone());
     }
-    let font = reg
-        .db
-        .with_face_data(id, |data, index| {
-            FontVec::try_from_vec_and_index(data.to_vec(), index).ok()
-        })??;
+    let font = reg.db.with_face_data(id, |data, index| {
+        FontVec::try_from_vec_and_index(data.to_vec(), index).ok()
+    })??;
     let upem = font.units_per_em().unwrap_or(1000.0);
     let face = Arc::new(Face { font, upem });
     reg.faces.insert(id, face.clone());
@@ -413,12 +415,7 @@ pub fn resolve_glyph(spec: &FontSpec, ch: char) -> Option<ResolvedGlyph> {
     }
     let (id, gid) = chosen.or(fallback)?;
     let face = face_of(&mut reg, id)?;
-    let curves = Arc::new(
-        face.font
-            .outline(gid)
-            .map(|o| o.curves)
-            .unwrap_or_default(),
-    );
+    let curves = Arc::new(face.font.outline(gid).map(|o| o.curves).unwrap_or_default());
     let bounds = if curves.is_empty() {
         None
     } else {
@@ -462,17 +459,10 @@ pub fn glyph_path(g: &ResolvedGlyph, px: f64, x: f64, baseline: f64) -> Option<P
         }
         match c {
             OutlineCurve::Line(_, p1) => pb.line_to(tx(p1.x), ty(p1.y)),
-            OutlineCurve::Quad(_, p1, p2) => {
-                pb.quad_to(tx(p1.x), ty(p1.y), tx(p2.x), ty(p2.y))
+            OutlineCurve::Quad(_, p1, p2) => pb.quad_to(tx(p1.x), ty(p1.y), tx(p2.x), ty(p2.y)),
+            OutlineCurve::Cubic(_, p1, p2, p3) => {
+                pb.cubic_to(tx(p1.x), ty(p1.y), tx(p2.x), ty(p2.y), tx(p3.x), ty(p3.y))
             }
-            OutlineCurve::Cubic(_, p1, p2, p3) => pb.cubic_to(
-                tx(p1.x),
-                ty(p1.y),
-                tx(p2.x),
-                ty(p2.y),
-                tx(p3.x),
-                ty(p3.y),
-            ),
         }
         last = Some((end.x, end.y));
     }
@@ -662,12 +652,20 @@ mod tests {
     use super::*;
 
     fn spec() -> FontSpec {
-        FontSpec::new("-apple-system, BlinkMacSystemFont, sans-serif", 400.0, false)
+        FontSpec::new(
+            "-apple-system, BlinkMacSystemFont, sans-serif",
+            400.0,
+            false,
+        )
     }
 
     #[test]
     fn spec_parses_quoted_families() {
-        let s = FontSpec::new("\"PingFang SC\", 'Microsoft YaHei', sans-serif", 600.0, true);
+        let s = FontSpec::new(
+            "\"PingFang SC\", 'Microsoft YaHei', sans-serif",
+            600.0,
+            true,
+        );
         assert_eq!(
             s.families,
             vec!["PingFang SC", "Microsoft YaHei", "sans-serif"]

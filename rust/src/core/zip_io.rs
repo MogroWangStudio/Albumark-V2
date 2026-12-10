@@ -4,11 +4,11 @@
 //! （照片本就是压缩格式），条目名用 UTF-8。解包侧的条目名不可信，
 //! 一律先清洗（[`sanitize_entry`]）再落盘。
 
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::io::{self, BufReader, BufWriter, Cursor, Read, Seek, Write};
 use std::path::Path;
-use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
@@ -73,10 +73,7 @@ fn is_drive(seg: &str) -> bool {
     b.len() == 2 && b[1] == b':' && b[0].is_ascii_alphabetic()
 }
 
-fn write_entries<W: Write + Seek>(
-    writer: W,
-    files: &[(&str, &[u8])],
-) -> Result<W, ZipIoError> {
+fn write_entries<W: Write + Seek>(writer: W, files: &[(&str, &[u8])]) -> Result<W, ZipIoError> {
     let mut zip = ZipWriter::new(writer);
     let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
     for (name, bytes) in files {
@@ -133,7 +130,11 @@ fn walk(dir: &Path, rel: &str, out: &mut Vec<String>) {
         let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
             continue;
         };
-        let child_rel = if rel.is_empty() { name } else { format!("{rel}/{name}") };
+        let child_rel = if rel.is_empty() {
+            name
+        } else {
+            format!("{rel}/{name}")
+        };
         if file_type.is_dir() {
             walk(&entry.path(), &child_rel, out);
         } else if file_type.is_file() {
@@ -149,7 +150,10 @@ pub fn stat_folder(root: &Path) -> ArchiveStats {
         .iter()
         .map(|rel| fs::metadata(root.join(rel)).map(|m| m.len()).unwrap_or(0))
         .sum();
-    ArchiveStats { files: files.len() as u64, bytes }
+    ArchiveStats {
+        files: files.len() as u64,
+        bytes,
+    }
 }
 
 fn write_folder_entries<W: Write + Seek>(
@@ -193,8 +197,15 @@ pub fn zip_folders_to_path(
     for (raw_name, root) in roots {
         let base = raw_name.trim();
         let base = if base.is_empty() { "Albumark" } else { base };
-        let n = seen.entry(base.to_string()).and_modify(|c| *c += 1).or_insert(1);
-        let name = if *n == 1 { base.to_string() } else { format!("{base} {n}") };
+        let n = seen
+            .entry(base.to_string())
+            .and_modify(|c| *c += 1)
+            .or_insert(1);
+        let name = if *n == 1 {
+            base.to_string()
+        } else {
+            format!("{base} {n}")
+        };
         for rel in list_folder(root) {
             packed.push((format!("{name}/{rel}"), root.join(&rel)));
         }
@@ -234,8 +245,8 @@ pub fn probe_zip_manifest<R: Read + Seek>(
         if let Some(s) = slash {
             tops.insert(clean[..s].to_string());
         }
-        let is_manifest = clean == MANIFEST_NAME
-            || slash.is_some_and(|s| clean[s + 1..] == *MANIFEST_NAME);
+        let is_manifest =
+            clean == MANIFEST_NAME || slash.is_some_and(|s| clean[s + 1..] == *MANIFEST_NAME);
         if !is_manifest {
             continue;
         }
@@ -317,7 +328,11 @@ pub fn extract_to_dir<R: Read + Seek>(
         if !prefix.is_empty() && !clean.starts_with(prefix) {
             continue;
         }
-        let rel = if prefix.is_empty() { &clean[..] } else { &clean[prefix.len()..] };
+        let rel = if prefix.is_empty() {
+            &clean[..]
+        } else {
+            &clean[prefix.len()..]
+        };
         if rel == MANIFEST_NAME {
             saw_manifest = true;
             if manifest_bytes.is_some() {
@@ -378,8 +393,8 @@ mod tests {
 
     #[test]
     fn store_only_and_utf8_names() {
-        let bytes = zip_to_vec(&[("albumark.json", b"{}"), ("images/一.jpg", b"\xff\xd8\xff")])
-            .unwrap();
+        let bytes =
+            zip_to_vec(&[("albumark.json", b"{}"), ("images/一.jpg", b"\xff\xd8\xff")]).unwrap();
         let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
         assert_eq!(archive.len(), 2);
         {
@@ -399,7 +414,11 @@ mod tests {
         zip_to_path(&path, &[("a.txt", b"hello"), ("sub/b.txt", b"world")]).unwrap();
         let mut archive = open_zip(&path).unwrap();
         let mut buf = String::new();
-        archive.by_index(0).unwrap().read_to_string(&mut buf).unwrap();
+        archive
+            .by_index(0)
+            .unwrap()
+            .read_to_string(&mut buf)
+            .unwrap();
         assert_eq!(buf, "hello");
         fs::remove_dir_all(&dir).unwrap();
     }
@@ -430,11 +449,7 @@ mod tests {
         assert_eq!(probe.prefix, "wrap/");
         assert_eq!(probe.bytes, b"nested");
 
-        let multi = zip_to_vec(&[
-            ("a/albumark.json", b"1"),
-            ("b/albumark.json", b"2"),
-        ])
-        .unwrap();
+        let multi = zip_to_vec(&[("a/albumark.json", b"1"), ("b/albumark.json", b"2")]).unwrap();
         let mut archive = ZipArchive::new(Cursor::new(multi)).unwrap();
         assert!(probe_zip_manifest(&mut archive).unwrap().is_none());
 
@@ -471,7 +486,10 @@ mod tests {
         // 被覆写的清单条目不计数
         assert_eq!(files, 1);
         assert_eq!(fs::read(dest.join("images/a.jpg")).unwrap(), b"binary");
-        assert_eq!(fs::read(dest.join("albumark.json")).unwrap(), b"{\"id\":\"new\"}");
+        assert_eq!(
+            fs::read(dest.join("albumark.json")).unwrap(),
+            b"{\"id\":\"new\"}"
+        );
         assert!(!dest.join("other/b.jpg").exists());
         fs::remove_dir_all(&dir).unwrap();
     }
@@ -482,8 +500,7 @@ mod tests {
         let dest = dir.join("dest");
         let bytes = zip_to_vec(&[("albumark.json", b"{}")]).unwrap();
         let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
-        let files =
-            extract_to_dir(&mut archive, &dest, "", None, ZipLimits::default()).unwrap();
+        let files = extract_to_dir(&mut archive, &dest, "", None, ZipLimits::default()).unwrap();
         assert_eq!(files, 1);
         assert_eq!(fs::read(dest.join("albumark.json")).unwrap(), b"{}");
         fs::remove_dir_all(&dir).unwrap();
@@ -505,8 +522,7 @@ mod tests {
         let bytes = zip.finish().unwrap().into_inner();
 
         let mut archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
-        let files =
-            extract_to_dir(&mut archive, &dest, "", None, ZipLimits::default()).unwrap();
+        let files = extract_to_dir(&mut archive, &dest, "", None, ZipLimits::default()).unwrap();
         assert_eq!(files, 1);
         assert_eq!(fs::read(dest.join("ok.txt")).unwrap(), b"yes");
         assert!(!dir.join("escape.txt").exists());
@@ -526,7 +542,10 @@ mod tests {
             &dest,
             "",
             None,
-            ZipLimits { max_entries: 1, max_unpacked_bytes: u64::MAX },
+            ZipLimits {
+                max_entries: 1,
+                max_unpacked_bytes: u64::MAX,
+            },
         )
         .unwrap_err();
         assert!(matches!(err, ZipIoError::TooManyEntries(1)));
@@ -537,7 +556,10 @@ mod tests {
             &dest,
             "",
             None,
-            ZipLimits { max_entries: MAX_ZIP_ENTRIES, max_unpacked_bytes: 4 },
+            ZipLimits {
+                max_entries: MAX_ZIP_ENTRIES,
+                max_unpacked_bytes: 4,
+            },
         )
         .unwrap_err();
         assert!(matches!(err, ZipIoError::TooLarge(4)));
@@ -556,10 +578,7 @@ mod tests {
             list_folder(&dir),
             vec!["albumark.json", "images/a.jpg", "images/b.jpg"]
         );
-        assert_eq!(
-            stat_folder(&dir),
-            ArchiveStats { files: 3, bytes: 5 }
-        );
+        assert_eq!(stat_folder(&dir), ArchiveStats { files: 3, bytes: 5 });
         fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -578,7 +597,10 @@ mod tests {
         let mut archive = open_zip(&out).unwrap();
         let probe = probe_zip_manifest(&mut archive).unwrap().unwrap();
         assert_eq!(probe.prefix, "");
-        assert_eq!(extract_to_dir(&mut archive, &dest, "", None, ZipLimits::default()).unwrap(), 2);
+        assert_eq!(
+            extract_to_dir(&mut archive, &dest, "", None, ZipLimits::default()).unwrap(),
+            2
+        );
         assert_eq!(fs::read(dest.join("images/a.jpg")).unwrap(), b"binary");
         fs::remove_dir_all(&dir).unwrap();
     }
@@ -594,7 +616,10 @@ mod tests {
         }
         let out = dir.join("batch.zip");
         zip_folders_to_path(
-            &[("旅行".to_string(), a.clone()), ("旅行".to_string(), b.clone())],
+            &[
+                ("旅行".to_string(), a.clone()),
+                ("旅行".to_string(), b.clone()),
+            ],
             &out,
         )
         .unwrap();

@@ -147,9 +147,7 @@ impl AnchorPreset {
     pub fn col(self) -> u8 {
         match self {
             AnchorPreset::TopLeft | AnchorPreset::MiddleLeft | AnchorPreset::BottomLeft => 0,
-            AnchorPreset::TopCenter
-            | AnchorPreset::MiddleCenter
-            | AnchorPreset::BottomCenter => 1,
+            AnchorPreset::TopCenter | AnchorPreset::MiddleCenter | AnchorPreset::BottomCenter => 1,
             _ => 2,
         }
     }
@@ -158,9 +156,7 @@ impl AnchorPreset {
     pub fn row(self) -> u8 {
         match self {
             AnchorPreset::TopLeft | AnchorPreset::TopCenter | AnchorPreset::TopRight => 0,
-            AnchorPreset::MiddleLeft
-            | AnchorPreset::MiddleCenter
-            | AnchorPreset::MiddleRight => 1,
+            AnchorPreset::MiddleLeft | AnchorPreset::MiddleCenter | AnchorPreset::MiddleRight => 1,
             _ => 2,
         }
     }
@@ -459,7 +455,8 @@ mod tests {
 
     #[test]
     fn reads_v1_layers_verbatim() {
-        let layers: Vec<WatermarkLayer> = serde_json::from_str(V1_LAYERS).expect("V1 图层应当能直接读入");
+        let layers: Vec<WatermarkLayer> =
+            serde_json::from_str(V1_LAYERS).expect("V1 图层应当能直接读入");
         assert_eq!(layers.len(), 4);
 
         let WatermarkLayer::Text(t) = &layers[0] else {
@@ -533,8 +530,9 @@ mod tests {
         assert_eq!(c.rot, Some(12.5));
         assert_eq!(c.flip_h, Some(true));
         // 早期 V2 草稿写的是 rotation：别名仍能读入
-        let alias: Crop = serde_json::from_str(r##"{ "x": 0, "y": 0, "w": 1, "h": 1, "rotation": 30 }"##)
-            .expect("别名");
+        let alias: Crop =
+            serde_json::from_str(r##"{ "x": 0, "y": 0, "w": 1, "h": 1, "rotation": 30 }"##)
+                .expect("别名");
         assert_eq!(alias.rot, Some(30.0));
     }
 

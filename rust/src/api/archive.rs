@@ -28,8 +28,7 @@ pub fn data_root(settings_data_dir: Option<String>) -> Option<String> {
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(PathBuf::from);
-    paths::platform_data_root(chosen.as_deref())
-        .map(|p| p.to_string_lossy().into_owned())
+    paths::platform_data_root(chosen.as_deref()).map(|p| p.to_string_lossy().into_owned())
 }
 
 /// 目录 / 项目名合法化：去掉路径分隔符等文件系统不允许的字符，按 60 个
@@ -65,7 +64,9 @@ pub async fn delete_path(path: String, use_trash: bool) -> Result<()> {
 
 /// 文件夹的文件数与总字节：JSON `{ files, bytes }`（导出确认对话框的文件详情）
 pub async fn stat_folder(root: String) -> Result<String> {
-    Ok(serde_json::to_string(&zip_io::stat_folder(Path::new(&root)))?)
+    Ok(serde_json::to_string(&zip_io::stat_folder(Path::new(
+        &root,
+    )))?)
 }
 
 /// 把整个文件夹流式打成 ZIP，返回写入的条目数。照片本就是压缩格式，
@@ -158,5 +159,8 @@ struct NamedDir {
 pub async fn storage_report(root: String, dirs: String) -> Result<String> {
     let list: Vec<NamedDir> = serde_json::from_str(&dirs)?;
     let named: Vec<(String, String)> = list.into_iter().map(|d| (d.path, d.name)).collect();
-    Ok(serde_json::to_string(&storage::analyze_storage(Path::new(&root), &named))?)
+    Ok(serde_json::to_string(&storage::analyze_storage(
+        Path::new(&root),
+        &named,
+    ))?)
 }

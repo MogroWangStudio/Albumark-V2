@@ -28,9 +28,7 @@ pub fn exif_summary_line(exif_json: Option<String>) -> String {
 pub fn token_defs() -> String {
     let list: Vec<serde_json::Value> = tokens::TOKENS
         .iter()
-        .map(|t| {
-            serde_json::json!({ "key": t.key, "label": t.label, "sample": t.sample })
-        })
+        .map(|t| serde_json::json!({ "key": t.key, "label": t.label, "sample": t.sample }))
         .collect();
     serde_json::to_string(&list).unwrap_or_else(|_| "[]".into())
 }

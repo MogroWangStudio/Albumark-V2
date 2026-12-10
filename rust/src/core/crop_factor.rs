@@ -401,7 +401,11 @@ mod tests {
             ("LEICA CAMERA AG", "Q3"),
             ("SIGMA", "fp L"),
         ] {
-            assert_eq!(body_crop_factor(Some(make), Some(model)), Some(1.0), "{model}");
+            assert_eq!(
+                body_crop_factor(Some(make), Some(model)),
+                Some(1.0),
+                "{model}"
+            );
         }
     }
 
@@ -414,22 +418,44 @@ mod tests {
             ("RICOH IMAGING COMPANY, LTD.", "RICOH GR IIIx"),
             ("SAMSUNG", "NX500"),
         ] {
-            assert_eq!(body_crop_factor(Some(make), Some(model)), Some(1.5), "{model}");
+            assert_eq!(
+                body_crop_factor(Some(make), Some(model)),
+                Some(1.5),
+                "{model}"
+            );
         }
     }
 
     #[test]
     fn canon_apsc_is_16() {
-        assert_eq!(body_crop_factor(Some("Canon"), Some("Canon EOS 5D Mark IV")), Some(1.0));
-        assert_eq!(body_crop_factor(Some("Canon"), Some("Canon EOS 850D")), Some(1.6));
-        assert_eq!(body_crop_factor(Some("Canon"), Some("Canon EOS RP")), Some(1.0));
+        assert_eq!(
+            body_crop_factor(Some("Canon"), Some("Canon EOS 5D Mark IV")),
+            Some(1.0)
+        );
+        assert_eq!(
+            body_crop_factor(Some("Canon"), Some("Canon EOS 850D")),
+            Some(1.6)
+        );
+        assert_eq!(
+            body_crop_factor(Some("Canon"), Some("Canon EOS RP")),
+            Some(1.0)
+        );
     }
 
     #[test]
     fn medium_format() {
-        assert_eq!(body_crop_factor(Some("FUJIFILM"), Some("GFX100 II")), Some(0.79));
-        assert_eq!(body_crop_factor(Some("HASSELBLAD"), Some("X2D 100C")), Some(0.79));
-        assert_eq!(body_crop_factor(Some("HASSELBLAD"), Some("H6D-100C")), Some(0.65));
+        assert_eq!(
+            body_crop_factor(Some("FUJIFILM"), Some("GFX100 II")),
+            Some(0.79)
+        );
+        assert_eq!(
+            body_crop_factor(Some("HASSELBLAD"), Some("X2D 100C")),
+            Some(0.79)
+        );
+        assert_eq!(
+            body_crop_factor(Some("HASSELBLAD"), Some("H6D-100C")),
+            Some(0.65)
+        );
     }
 
     #[test]
@@ -495,9 +521,17 @@ mod tests {
 
     #[test]
     fn eq_focal_same_rounds() {
-        let e = ExifSummary { focal_length: Some(24.2), focal_length35: Some(24.0), ..Default::default() };
+        let e = ExifSummary {
+            focal_length: Some(24.2),
+            focal_length35: Some(24.0),
+            ..Default::default()
+        };
         assert!(eq_focal_same(Some(&e)));
-        let e2 = ExifSummary { focal_length: Some(6.765), focal_length35: Some(24.0), ..Default::default() };
+        let e2 = ExifSummary {
+            focal_length: Some(6.765),
+            focal_length35: Some(24.0),
+            ..Default::default()
+        };
         assert!(!eq_focal_same(Some(&e2)));
     }
 }

@@ -285,7 +285,11 @@ pub fn analyze_storage(root: &Path, dirs: &[(String, String)]) -> StorageReport 
         root: root.to_string_lossy().into_owned(),
         root_bytes,
         workdirs,
-        totals: StorageTotals { bytes, projects, usage },
+        totals: StorageTotals {
+            bytes,
+            projects,
+            usage,
+        },
         partial,
         scanned_files: usage.files,
     }
@@ -330,7 +334,10 @@ mod tests {
         fs::write(work.join("下载/big.zip"), b"0123456789").unwrap();
         fs::write(work.join("index.txt"), b"x").unwrap();
 
-        let report = analyze_storage(&dir, &[(work.to_string_lossy().into_owned(), "工作".into())]);
+        let report = analyze_storage(
+            &dir,
+            &[(work.to_string_lossy().into_owned(), "工作".into())],
+        );
         let w = &report.workdirs[0];
         assert_eq!(w.projects.len(), 1);
         // 清单里的显示名是空白时退回文件夹名
@@ -349,9 +356,16 @@ mod tests {
         let dir = temp_dir("name");
         let work = dir.join("work");
         fs::create_dir_all(work.join("p1")).unwrap();
-        fs::write(work.join("p1/albumark.json"), r#"{"name":"川西","images":[]}"#).unwrap();
+        fs::write(
+            work.join("p1/albumark.json"),
+            r#"{"name":"川西","images":[]}"#,
+        )
+        .unwrap();
 
-        let report = analyze_storage(&dir, &[(work.to_string_lossy().into_owned(), "工作".into())]);
+        let report = analyze_storage(
+            &dir,
+            &[(work.to_string_lossy().into_owned(), "工作".into())],
+        );
         assert_eq!(report.workdirs[0].projects[0].name, "川西");
         fs::remove_dir_all(&dir).unwrap();
     }
@@ -369,7 +383,10 @@ mod tests {
     #[test]
     fn unreadable_workdir_is_flagged() {
         let dir = temp_dir("gone");
-        let report = analyze_storage(&dir, &[(dir.join("nope").to_string_lossy().into_owned(), "x".into())]);
+        let report = analyze_storage(
+            &dir,
+            &[(dir.join("nope").to_string_lossy().into_owned(), "x".into())],
+        );
         assert!(report.workdirs[0].unreadable);
         assert!(report.partial);
         fs::remove_dir_all(&dir).unwrap();

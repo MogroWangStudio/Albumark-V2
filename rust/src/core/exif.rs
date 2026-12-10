@@ -84,7 +84,8 @@ pub fn format_exif_date(raw: &str) -> Option<String> {
     let date: String = bytes[..10].iter().collect();
     let time: String = bytes[11..16].iter().collect();
     let date = date.replace(':', "-");
-    let ok = date.split('-').count() == 3 && date.chars().next().is_some_and(|c| c.is_ascii_digit());
+    let ok =
+        date.split('-').count() == 3 && date.chars().next().is_some_and(|c| c.is_ascii_digit());
     if ok {
         Some(format!("{date} {time}"))
     } else {
@@ -207,7 +208,10 @@ mod tests {
             format_exif_date("2026:09:18 10:24:33").as_deref(),
             Some("2026-09-18 10:24")
         );
-        assert_eq!(format_exif_date("2026-09-18 10:24:33").as_deref(), Some("2026-09-18 10:24"));
+        assert_eq!(
+            format_exif_date("2026-09-18 10:24:33").as_deref(),
+            Some("2026-09-18 10:24")
+        );
         assert_eq!(format_exif_date("garbage"), None);
     }
 

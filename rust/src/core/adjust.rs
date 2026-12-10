@@ -216,9 +216,7 @@ struct CurveLuts {
 /// 旧数据只有 `curve`（合成曲线）：`curves.rgb` 缺省时用它顶上。
 fn build_curve_luts(a: &Adjustments) -> Option<CurveLuts> {
     let c = a.curves.as_ref();
-    let rgb_curve: Option<Vec<f64>> = c
-        .and_then(|c| c.rgb.clone())
-        .or_else(|| a.curve.clone());
+    let rgb_curve: Option<Vec<f64>> = c.and_then(|c| c.rgb.clone()).or_else(|| a.curve.clone());
     if is_curves_neutral(&a.curves) && is_curve_neutral(&rgb_curve) {
         return None;
     }
@@ -251,7 +249,11 @@ fn build_hue_shift_lut(hs: &HslShift) -> Vec<f32> {
         let next = if seg == 7 { 0 } else { seg + 1 };
         let span_end = if seg == 7 { 360.0 } else { HUE_CENTERS[next] };
         let span = span_end - HUE_CENTERS[seg];
-        let t_raw = if span > 0.0 { (hf - HUE_CENTERS[seg]) / span } else { 0.0 };
+        let t_raw = if span > 0.0 {
+            (hf - HUE_CENTERS[seg]) / span
+        } else {
+            0.0
+        };
         let t = t_raw * t_raw * (3.0 - 2.0 * t_raw);
         let w0 = 1.0 - t;
         let w1 = t;
@@ -441,7 +443,9 @@ fn bilateral_denoise(data: &mut [u8], w: usize, h: usize, k: f64) {
     let mut luma = vec![0u8; n];
     for i in 0..n {
         let j = i * 3;
-        luma[i] = clamp_u8(0.2126 * src[j] as f64 + 0.7152 * src[j + 1] as f64 + 0.0722 * src[j + 2] as f64);
+        luma[i] = clamp_u8(
+            0.2126 * src[j] as f64 + 0.7152 * src[j + 1] as f64 + 0.0722 * src[j + 2] as f64,
+        );
     }
     let mut mid = vec![0u8; src.len()];
     let mut out = vec![0u8; src.len()];
@@ -554,7 +558,11 @@ pub fn apply_adjustments(data: &mut [u8], w: usize, h: usize, a: &Adjustments) {
         || a.contrast != 0.0
         || a.shadows != 0.0
         || a.highlights != 0.0;
-    let tone = if tone_on { Some(build_tone_lut(a)) } else { None };
+    let tone = if tone_on {
+        Some(build_tone_lut(a))
+    } else {
+        None
+    };
 
     let vib = (a.vibrance / 100.0) * 1.6;
     let sat_mul = 1.0 + a.saturation / 100.0;
@@ -571,7 +579,11 @@ pub fn apply_adjustments(data: &mut [u8], w: usize, h: usize, a: &Adjustments) {
     for y in 0..h {
         let dy = y as f64 - cy;
         let ny = if vignette > 0.0 { dy / cy } else { 0.0 };
-        let dy2 = if vignette > 0.0 && v_circle { dy * dy } else { 0.0 };
+        let dy2 = if vignette > 0.0 && v_circle {
+            dy * dy
+        } else {
+            0.0
+        };
         for x in 0..w {
             let i = (y * w + x) * 4;
             let mut r = data[i] as f64;
@@ -643,7 +655,11 @@ pub fn apply_adjustments(data: &mut [u8], w: usize, h: usize, a: &Adjustments) {
                         hue -= 360.0;
                     }
                     let den = 1.0 - (2.0 * l - 1.0).abs();
-                    let s = if den > 1e-4 { (d / 255.0 / den).min(1.0) } else { 0.0 };
+                    let s = if den > 1e-4 {
+                        (d / 255.0 / den).min(1.0)
+                    } else {
+                        0.0
+                    };
                     let h0 = hue as usize;
                     let h1 = if h0 >= HUE_LUT_SIZE - 1 { 0 } else { h0 + 1 };
                     let fr = hue - h0 as f64;
@@ -747,7 +763,8 @@ pub fn apply_adjustments(data: &mut [u8], w: usize, h: usize, a: &Adjustments) {
             for (i, px) in data.chunks_exact_mut(4).enumerate() {
                 let j = i * 3;
                 for c in 0..3 {
-                    px[c] = clamp_u8(rgb[j + c] as f64 + (rgb[j + c] as f64 - blur[j + c] as f64) * k);
+                    px[c] =
+                        clamp_u8(rgb[j + c] as f64 + (rgb[j + c] as f64 - blur[j + c] as f64) * k);
                 }
             }
         }
@@ -758,8 +775,9 @@ pub fn apply_adjustments(data: &mut [u8], w: usize, h: usize, a: &Adjustments) {
             for (i, px) in data.chunks_exact_mut(4).enumerate() {
                 let j = i * 3;
                 for c in 0..3 {
-                    px[c] =
-                        clamp_u8(base[j + c] as f64 + (base[j + c] as f64 - blur[j + c] as f64) * k);
+                    px[c] = clamp_u8(
+                        base[j + c] as f64 + (base[j + c] as f64 - blur[j + c] as f64) * k,
+                    );
                 }
             }
         }

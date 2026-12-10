@@ -234,7 +234,10 @@ fn find_value(seg: &[u8], ifd: usize, n: u16, tag: u16, little: bool) -> u32 {
     let Some(entry) = find_entry(seg, ifd, n, tag, little) else {
         return 0;
     };
-    match (u16_at(seg, entry + 2, little), u32_at(seg, entry + 8, little)) {
+    match (
+        u16_at(seg, entry + 2, little),
+        u32_at(seg, entry + 8, little),
+    ) {
         (Some(4), Some(v)) => v,
         _ => 0,
     }
@@ -398,13 +401,10 @@ mod tests {
             let exif_ifd = u32_at(tiff, ifd0 + 2 + 3 * 12 + 8, little).unwrap() as usize;
             assert_eq!(u32_at(tiff, exif_ifd + 2 + 8, little), Some(1920)); // PixelXDimension
             assert_eq!(u32_at(tiff, exif_ifd + 2 + 12 + 8, little), Some(1080)); // PixelYDimension
-            // IFD1 指针清零、段被截断
+                                                                                 // IFD1 指针清零、段被截断
             assert_eq!(u32_at(tiff, ifd0 + 2 + n0 * 12, little), Some(0));
             assert_eq!(seg.len(), 10 + IFD1_OFF as usize);
-            assert_eq!(
-                u16::from_be_bytes([seg[2], seg[3]]) as usize,
-                seg.len() - 2
-            );
+            assert_eq!(u16::from_be_bytes([seg[2], seg[3]]) as usize, seg.len() - 2);
         }
     }
 
@@ -447,7 +447,10 @@ mod tests {
         bad[2] = 0x00;
         assert_eq!(with_exif(&r, &source_jpeg(&bad), 10, 10), r);
         // 渲染结果不是 JPEG
-        assert_eq!(with_exif(b"PNG!", &source_jpeg(&tiff(true, 1, false)), 10, 10), b"PNG!");
+        assert_eq!(
+            with_exif(b"PNG!", &source_jpeg(&tiff(true, 1, false)), 10, 10),
+            b"PNG!"
+        );
         assert_eq!(with_exif(&[0xff, 0xd8], &plain, 10, 10), vec![0xff, 0xd8]);
     }
 

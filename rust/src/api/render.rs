@@ -50,7 +50,10 @@ struct AssetDto {
 
 impl Default for AssetDto {
     fn default() -> Self {
-        AssetDto { id: String::new(), path: String::new() }
+        AssetDto {
+            id: String::new(),
+            path: String::new(),
+        }
     }
 }
 
@@ -111,7 +114,10 @@ struct ThumbDto {
 
 fn assets_of(list: &[AssetDto]) -> Vec<AssetSource> {
     list.iter()
-        .map(|a| AssetSource { id: a.id.clone(), path: a.path.clone() })
+        .map(|a| AssetSource {
+            id: a.id.clone(),
+            path: a.path.clone(),
+        })
         .collect()
 }
 
@@ -160,7 +166,11 @@ pub async fn export_image(request: String) -> Result<ExportPayload> {
         keep_exif: dto.keep_exif,
     })
     .ok_or_else(|| anyhow!("导出失败：源图读不到或已损坏"))?;
-    Ok(ExportPayload { bytes: out.bytes, width: out.width, height: out.height })
+    Ok(ExportPayload {
+        bytes: out.bytes,
+        width: out.width,
+        height: out.height,
+    })
 }
 
 /// 几何缩略图（裁剪 + 边框 / 背景，不含调色与定位图层），JPEG 字节。
@@ -186,8 +196,7 @@ pub async fn photo_thumb(source: String, long_edge: u32) -> Result<Vec<u8>> {
 
 /// 模板卡片封面：长边不超过 `max_edge` 的 JPEG（透明像素先铺白）
 pub async fn cover(source: String, max_edge: u32) -> Result<Vec<u8>> {
-    thumb::cover(&source, max_edge)
-        .ok_or_else(|| anyhow!("封面合成失败：源图读不到或已损坏"))
+    thumb::cover(&source, max_edge).ok_or_else(|| anyhow!("封面合成失败：源图读不到或已损坏"))
 }
 
 /// SVG 栅格化到长边 `target_long`（小图不放大），PNG 字节 + 尺寸 + 宽高比
@@ -205,7 +214,10 @@ pub async fn rasterize_svg(bytes: Vec<u8>, target_long: u32) -> Result<Rasterize
 /// 把素材压到可入库的体积（长边与质量按 V1 的阶梯逐级降，带透明通道的保持 PNG）
 pub async fn storable_asset(bytes: Vec<u8>, mime: String) -> Result<StorableAsset> {
     let out = asset::storable_asset(&bytes, &mime);
-    Ok(StorableAsset { bytes: out.bytes, mime: out.mime.to_string() })
+    Ok(StorableAsset {
+        bytes: out.bytes,
+        mime: out.mime.to_string(),
+    })
 }
 
 /// 清空合成缓存（切换项目 / 退出时调用，避免旧图占着内存）

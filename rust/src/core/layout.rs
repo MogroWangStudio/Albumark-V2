@@ -136,22 +136,13 @@ pub fn layer_pivot(
 /// 文字框锚点在框内的位置（top-left = 左上角原点）。缺省按「居中」处理
 fn box_anchor_point(l: &TextLayer, w: f64, h: f64) -> (f64, f64) {
     let ba = l.box_anchor.unwrap_or_default();
-    (
-        (ba.col() as f64 / 2.0) * w,
-        (ba.row() as f64 / 2.0) * h,
-    )
+    ((ba.col() as f64 / 2.0) * w, (ba.row() as f64 / 2.0) * h)
 }
 
 /// 文字图层的排版度量（字距按字号百分比换算）
 pub fn text_metrics_of(l: &TextLayer, font_size: f64) -> TextMetrics {
     let spacing = (l.letter_spacing / 100.0) * font_size;
-    fonts::text_metrics(
-        &l.content,
-        &font_spec(l),
-        font_size,
-        spacing,
-        l.line_height,
-    )
+    fonts::text_metrics(&l.content, &font_spec(l), font_size, spacing, l.line_height)
 }
 
 /// 计算图层在图片坐标系中的包围盒（含旋转前的宽高）。边框 / 背景层为全画布。
@@ -423,7 +414,10 @@ mod tests {
     fn border_and_background_fill_the_canvas() {
         let l = WatermarkLayer::Border(crate::core::types::BorderLayer::default());
         let b = measure_layer(&l, 300.0, 200.0, &[]);
-        assert_eq!((b.cx, b.cy, b.w, b.h, b.rotation), (150.0, 100.0, 300.0, 200.0, 0.0));
+        assert_eq!(
+            (b.cx, b.cy, b.w, b.h, b.rotation),
+            (150.0, 100.0, 300.0, 200.0, 0.0)
+        );
     }
 
     #[test]

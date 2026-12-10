@@ -105,12 +105,7 @@ fn base_of(layer: &WatermarkLayer) -> Option<&crate::core::types::BaseLayer> {
     }
 }
 
-fn prepare<'a>(
-    layer: &WatermarkLayer,
-    b: &LayerBox,
-    long: f64,
-    assets: &'a AssetMap,
-) -> Paint<'a> {
+fn prepare<'a>(layer: &WatermarkLayer, b: &LayerBox, long: f64, assets: &'a AssetMap) -> Paint<'a> {
     match layer {
         WatermarkLayer::Image(l) => match assets.get(&l.asset_id) {
             Some(p) => Paint::Image(p.as_ref()),
@@ -329,7 +324,12 @@ mod tests {
         let l = WatermarkLayer::Text(text("t", "A"));
         let mut c = Canvas::new(200, 200);
         draw_layers(&mut c, 200.0, 200.0, &[l], &AssetMap::new());
-        let inked = c.pixmap().data().chunks_exact(4).filter(|p| p[3] > 0).count();
+        let inked = c
+            .pixmap()
+            .data()
+            .chunks_exact(4)
+            .filter(|p| p[3] > 0)
+            .count();
         assert!(inked > 20, "inked {inked}");
     }
 
@@ -350,7 +350,11 @@ mod tests {
         // 框的四角（无圆角）应是背景色
         let cx = b.cx.round() as u32;
         let cy = b.cy.round() as u32;
-        let corner = px(c.pixmap(), cx - (b.w / 2.0) as u32 + 1, cy - (b.h / 2.0) as u32 + 1);
+        let corner = px(
+            c.pixmap(),
+            cx - (b.w / 2.0) as u32 + 1,
+            cy - (b.h / 2.0) as u32 + 1,
+        );
         assert_eq!(corner, [255, 0, 0, 255], "corner {corner:?}");
     }
 
@@ -401,8 +405,18 @@ mod tests {
         let stroked = WatermarkLayer::Text(stroked);
         let count = |l: &WatermarkLayer| {
             let mut c = Canvas::new(200, 200);
-            draw_layers(&mut c, 200.0, 200.0, std::slice::from_ref(l), &AssetMap::new());
-            c.pixmap().data().chunks_exact(4).filter(|p| p[3] > 0).count()
+            draw_layers(
+                &mut c,
+                200.0,
+                200.0,
+                std::slice::from_ref(l),
+                &AssetMap::new(),
+            );
+            c.pixmap()
+                .data()
+                .chunks_exact(4)
+                .filter(|p| p[3] > 0)
+                .count()
         };
         assert!(count(&stroked) > count(&plain));
     }
@@ -420,7 +434,12 @@ mod tests {
         let l = WatermarkLayer::Text(t);
         let mut c = Canvas::new(300, 300);
         draw_layers(&mut c, 300.0, 300.0, &[l], &AssetMap::new());
-        let inked = c.pixmap().data().chunks_exact(4).filter(|p| p[3] > 0).count();
+        let inked = c
+            .pixmap()
+            .data()
+            .chunks_exact(4)
+            .filter(|p| p[3] > 0)
+            .count();
         let mut plain = Canvas::new(300, 300);
         draw_layers(
             &mut plain,
@@ -429,7 +448,12 @@ mod tests {
             &[WatermarkLayer::Text(text("t", "A"))],
             &AssetMap::new(),
         );
-        let plain_inked = plain.pixmap().data().chunks_exact(4).filter(|p| p[3] > 0).count();
+        let plain_inked = plain
+            .pixmap()
+            .data()
+            .chunks_exact(4)
+            .filter(|p| p[3] > 0)
+            .count();
         assert!(inked > plain_inked, "{inked} vs {plain_inked}");
     }
 
@@ -444,7 +468,13 @@ mod tests {
         let first_line_min_x = |l: &WatermarkLayer| {
             let b = measure_layer(l, 400.0, 400.0, std::slice::from_ref(l));
             let mut c = Canvas::new(400, 400);
-            draw_layers(&mut c, 400.0, 400.0, std::slice::from_ref(l), &AssetMap::new());
+            draw_layers(
+                &mut c,
+                400.0,
+                400.0,
+                std::slice::from_ref(l),
+                &AssetMap::new(),
+            );
             let y0 = (b.cy - b.h / 2.0).max(0.0) as u32;
             let y1 = (b.cy - b.h / 2.0 + b.h * 0.4).min(399.0) as u32;
             let mut min_x = u32::MAX;

@@ -26,7 +26,12 @@ fn needs_alpha(mime: &str) -> bool {
     matches!(mime, "image/png" | "image/svg+xml" | "image/webp")
 }
 
-fn encode_at(src: &crate::core::imageio::SourceImage, edge: u32, quality: u8, alpha: bool) -> Option<Vec<u8>> {
+fn encode_at(
+    src: &crate::core::imageio::SourceImage,
+    edge: u32,
+    quality: u8,
+    alpha: bool,
+) -> Option<Vec<u8>> {
     let pix = src.to_pixmap()?;
     let long = pix.width().max(pix.height()) as f64;
     let k = (edge as f64 / long.max(1.0)).min(1.0);
@@ -100,11 +105,16 @@ mod tests {
             for x in 0..w {
                 // 高频噪点：JPEG 压不动，才能造出超预算的素材
                 let v = ((x * 7919 + y * 104729) % 256) as u8;
-                img.put_pixel(x, y, image::Rgba([v, v.wrapping_mul(3), v.wrapping_mul(7), alpha]));
+                img.put_pixel(
+                    x,
+                    y,
+                    image::Rgba([v, v.wrapping_mul(3), v.wrapping_mul(7), alpha]),
+                );
             }
         }
         let mut out = std::io::Cursor::new(Vec::new());
-        img.write_to(&mut out, image::ImageFormat::Png).expect("png");
+        img.write_to(&mut out, image::ImageFormat::Png)
+            .expect("png");
         out.into_inner()
     }
 
@@ -134,7 +144,9 @@ mod tests {
         let out = storable_asset(&bytes, "image/png");
         assert_eq!(out.mime, "image/png");
         assert_eq!(&out.bytes[0..4], &[0x89, b'P', b'N', b'G']);
-        let img = image::load_from_memory(&out.bytes).expect("decode").to_rgba8();
+        let img = image::load_from_memory(&out.bytes)
+            .expect("decode")
+            .to_rgba8();
         assert!(img.get_pixel(5, 5).0[3] < 255, "alpha 必须保留");
     }
 

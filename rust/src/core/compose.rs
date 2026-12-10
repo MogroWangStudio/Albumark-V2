@@ -18,7 +18,9 @@ use crate::core::draw::{draw_layers, AssetMap};
 use crate::core::exif_write;
 use crate::core::imageio;
 use crate::core::layout::measure_layer;
-use crate::core::types::{Adjustments, BackgroundLayer, BgSource, BorderLayer, Crop, WatermarkLayer};
+use crate::core::types::{
+    Adjustments, BackgroundLayer, BgSource, BorderLayer, Crop, WatermarkLayer,
+};
 use crate::core::wm_units::wm_unit;
 use image::imageops::FilterType;
 use image::RgbaImage;
@@ -524,13 +526,7 @@ pub fn compose_layers(photo: Pixmap, layers: &[WatermarkLayer], assets: &AssetMa
         // 水印坐标系是照片区域：背景外扩只改变照片占比，锚点跟随照片
         frame.save();
         frame.translate(layout.photo_x, layout.photo_y);
-        draw_layers(
-            &mut frame,
-            layout.photo_w,
-            layout.photo_h,
-            &picture,
-            assets,
-        );
+        draw_layers(&mut frame, layout.photo_w, layout.photo_h, &picture, assets);
         frame.restore();
         let boxes = bounds_of(
             &picture,
@@ -566,7 +562,13 @@ pub fn compose_layers(photo: Pixmap, layers: &[WatermarkLayer], assets: &AssetMa
             (fw as f64 + bl + br).max(1.0) as u32,
             (fh as f64 + bt + bb).max(1.0) as u32,
         );
-        next.fill_rect(0.0, 0.0, next.width() as f64, bt, color_or_black(&b.color_top));
+        next.fill_rect(
+            0.0,
+            0.0,
+            next.width() as f64,
+            bt,
+            color_or_black(&b.color_top),
+        );
         next.fill_rect(
             0.0,
             fh as f64 + bt,
@@ -575,7 +577,13 @@ pub fn compose_layers(photo: Pixmap, layers: &[WatermarkLayer], assets: &AssetMa
             color_or_black(&b.color_bottom),
         );
         next.fill_rect(0.0, bt, bl, fh as f64, color_or_black(&b.color_left));
-        next.fill_rect(fw as f64 + bl, bt, br, fh as f64, color_or_black(&b.color_right));
+        next.fill_rect(
+            fw as f64 + bl,
+            bt,
+            br,
+            fh as f64,
+            color_or_black(&b.color_right),
+        );
         next.draw_pixmap(&framed, bl, bt, fw as f64, fh as f64);
         framed = next.into_pixmap();
         fw = (fw as f64 + bl + br) as u32;
@@ -629,13 +637,16 @@ fn staged(req: &RenderRequest) -> Option<(Arc<RgbaImage>, AssetMap)> {
         serde_json::to_string(&req.adjustments).unwrap_or_default()
     );
     let adjusted = {
-        let hit = cache().adjusted.as_ref().and_then(|(k, v)| {
-            if *k == adj_key {
-                Some(v.clone())
-            } else {
-                None
-            }
-        });
+        let hit =
+            cache().adjusted.as_ref().and_then(
+                |(k, v)| {
+                    if *k == adj_key {
+                        Some(v.clone())
+                    } else {
+                        None
+                    }
+                },
+            );
         match hit {
             Some(v) => v,
             None => {
@@ -909,7 +920,12 @@ mod tests {
         let out = compose_layers(photo(60, 40), &[], &AssetMap::new());
         assert_eq!((out.info.width, out.info.height), (60, 40));
         assert_eq!(
-            (out.info.photo_x, out.info.photo_y, out.info.photo_w, out.info.photo_h),
+            (
+                out.info.photo_x,
+                out.info.photo_y,
+                out.info.photo_w,
+                out.info.photo_h
+            ),
             (0.0, 0.0, 60.0, 40.0)
         );
         assert!(out.info.boxes.is_empty());
@@ -918,7 +934,11 @@ mod tests {
     #[test]
     fn borders_expand_the_canvas_and_offset_the_photo() {
         // wm_unit(1000,1000) = 1：10 设计像素 = 10 像素
-        let out = compose_layers(photo(1000, 1000), &[border(10.0, "#ff0000")], &AssetMap::new());
+        let out = compose_layers(
+            photo(1000, 1000),
+            &[border(10.0, "#ff0000")],
+            &AssetMap::new(),
+        );
         assert_eq!((out.info.width, out.info.height), (1020, 1020));
         assert_eq!((out.info.photo_x, out.info.photo_y), (10.0, 10.0));
         let data = out.pixmap.data();
@@ -927,7 +947,11 @@ mod tests {
 
     #[test]
     fn hairline_border_still_gets_one_pixel() {
-        let out = compose_layers(photo(100, 100), &[border(0.01, "#00ff00")], &AssetMap::new());
+        let out = compose_layers(
+            photo(100, 100),
+            &[border(0.01, "#00ff00")],
+            &AssetMap::new(),
+        );
         assert_eq!((out.info.width, out.info.height), (102, 102));
     }
 
@@ -1017,7 +1041,8 @@ mod tests {
     static CACHE_TEST: Mutex<()> = Mutex::new(());
 
     fn write_temp(name: &str, img: &RgbaImage) -> String {
-        let path = std::env::temp_dir().join(format!("albumark-compose-{}-{}", std::process::id(), name));
+        let path =
+            std::env::temp_dir().join(format!("albumark-compose-{}-{}", std::process::id(), name));
         img.save(&path).expect("save");
         path.to_string_lossy().to_string()
     }

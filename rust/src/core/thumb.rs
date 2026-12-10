@@ -112,8 +112,8 @@ mod tests {
     use image::RgbaImage;
 
     fn write_temp(name: &str, img: &RgbaImage) -> String {
-        let path = std::env::temp_dir()
-            .join(format!("albumark-thumb-{}-{}", std::process::id(), name));
+        let path =
+            std::env::temp_dir().join(format!("albumark-thumb-{}-{}", std::process::id(), name));
         img.save(&path).expect("save");
         path.to_string_lossy().to_string()
     }
@@ -169,14 +169,16 @@ mod tests {
     #[test]
     fn border_shows_up_in_the_thumbnail() {
         let src = write_temp("border.png", &sample(1000, 1000));
-        let bytes =
-            compose_thumb(&src, None, &[border(40.0)], &[], THUMB_LONG).expect("thumb");
+        let bytes = compose_thumb(&src, None, &[border(40.0)], &[], THUMB_LONG).expect("thumb");
         let (w, h) = jpeg_size(&bytes);
         // 边框让画布变成 1080×1080，缩到 240 后比例不变
         assert_eq!((w, h), (240, 240));
         let img = image::load_from_memory(&bytes).expect("decode").to_rgba8();
         let corner = img.get_pixel(1, 1).0;
-        assert!(corner[0] > 240 && corner[1] > 240 && corner[2] > 240, "角上是白边框");
+        assert!(
+            corner[0] > 240 && corner[1] > 240 && corner[2] > 240,
+            "角上是白边框"
+        );
         clear_cache();
     }
 
@@ -211,9 +213,15 @@ mod tests {
         let out = image::load_from_memory(&bytes).expect("decode").to_rgba8();
         assert_eq!(out.dimensions(), (400, 200));
         let left = out.get_pixel(10, 10).0;
-        assert!(left[0] > 245 && left[1] > 245 && left[2] > 245, "透明处铺白");
+        assert!(
+            left[0] > 245 && left[1] > 245 && left[2] > 245,
+            "透明处铺白"
+        );
         let right = out.get_pixel(390, 10).0;
-        assert!(right[0] < 10 && right[1] < 10 && right[2] < 10, "不透明处保持黑色");
+        assert!(
+            right[0] < 10 && right[1] < 10 && right[2] < 10,
+            "不透明处保持黑色"
+        );
         clear_cache();
     }
 

@@ -24,9 +24,24 @@ pub struct CssColor {
 }
 
 impl CssColor {
-    pub const BLACK: CssColor = CssColor { r: 0, g: 0, b: 0, a: 1.0 };
-    pub const WHITE: CssColor = CssColor { r: 255, g: 255, b: 255, a: 1.0 };
-    pub const TRANSPARENT: CssColor = CssColor { r: 0, g: 0, b: 0, a: 0.0 };
+    pub const BLACK: CssColor = CssColor {
+        r: 0,
+        g: 0,
+        b: 0,
+        a: 1.0,
+    };
+    pub const WHITE: CssColor = CssColor {
+        r: 255,
+        g: 255,
+        b: 255,
+        a: 1.0,
+    };
+    pub const TRANSPARENT: CssColor = CssColor {
+        r: 0,
+        g: 0,
+        b: 0,
+        a: 0.0,
+    };
 
     /// 转成 tiny-skia 的预乘颜色，再乘上 `alpha`（对应 ctx.globalAlpha）
     pub fn to_skia(self, alpha: f32) -> Color {
@@ -64,7 +79,11 @@ pub fn parse_css_color(input: &str) -> Option<CssColor> {
                 r: dup(d[0]),
                 g: dup(d[1]),
                 b: dup(d[2]),
-                a: if d.len() == 4 { dup(d[3]) as f32 / 255.0 } else { 1.0 },
+                a: if d.len() == 4 {
+                    dup(d[3]) as f32 / 255.0
+                } else {
+                    1.0
+                },
             });
         }
         if hex.len() == 6 || hex.len() == 8 {
@@ -73,7 +92,11 @@ pub fn parse_css_color(input: &str) -> Option<CssColor> {
                 r: byte(0)?,
                 g: byte(2)?,
                 b: byte(4)?,
-                a: if hex.len() == 8 { byte(6)? as f32 / 255.0 } else { 1.0 },
+                a: if hex.len() == 8 {
+                    byte(6)? as f32 / 255.0
+                } else {
+                    1.0
+                },
             });
         }
         return None;
@@ -113,11 +136,36 @@ pub fn parse_css_color(input: &str) -> Option<CssColor> {
         "transparent" => CssColor::TRANSPARENT,
         "black" => CssColor::BLACK,
         "white" => CssColor::WHITE,
-        "red" => CssColor { r: 255, g: 0, b: 0, a: 1.0 },
-        "green" => CssColor { r: 0, g: 128, b: 0, a: 1.0 },
-        "blue" => CssColor { r: 0, g: 0, b: 255, a: 1.0 },
-        "gray" | "grey" => CssColor { r: 128, g: 128, b: 128, a: 1.0 },
-        "yellow" => CssColor { r: 255, g: 255, b: 0, a: 1.0 },
+        "red" => CssColor {
+            r: 255,
+            g: 0,
+            b: 0,
+            a: 1.0,
+        },
+        "green" => CssColor {
+            r: 0,
+            g: 128,
+            b: 0,
+            a: 1.0,
+        },
+        "blue" => CssColor {
+            r: 0,
+            g: 0,
+            b: 255,
+            a: 1.0,
+        },
+        "gray" | "grey" => CssColor {
+            r: 128,
+            g: 128,
+            b: 128,
+            a: 1.0,
+        },
+        "yellow" => CssColor {
+            r: 255,
+            g: 255,
+            b: 0,
+            a: 1.0,
+        },
         _ => return None,
     })
 }
@@ -144,7 +192,14 @@ pub fn round_rect_path(x: f64, y: f64, w: f64, h: f64, r: f64) -> Option<Path> {
     pb.line_to(x + w - rr, y);
     pb.cubic_to(x + w - rr + k, y, x + w, y + rr - k, x + w, y + rr);
     pb.line_to(x + w, y + h - rr);
-    pb.cubic_to(x + w, y + h - rr + k, x + w - rr + k, y + h, x + w - rr, y + h);
+    pb.cubic_to(
+        x + w,
+        y + h - rr + k,
+        x + w - rr + k,
+        y + h,
+        x + w - rr,
+        y + h,
+    );
     pb.line_to(x + rr, y + h);
     pb.cubic_to(x + rr - k, y + h, x, y + h - rr + k, x, y + h - rr);
     pb.line_to(x, y + rr);
@@ -292,8 +347,13 @@ impl Canvas {
             anti_alias: true,
             ..Paint::default()
         };
-        self.pixmap
-            .fill_path(path, &paint, FillRule::Winding, self.transform, self.clip.as_ref());
+        self.pixmap.fill_path(
+            path,
+            &paint,
+            FillRule::Winding,
+            self.transform,
+            self.clip.as_ref(),
+        );
     }
 
     pub fn stroke_path(
@@ -334,8 +394,7 @@ impl Canvas {
                 }
                 mask = Mask::from_vec(
                     merged,
-                    IntSize::from_wh(self.pixmap.width(), self.pixmap.height())
-                        .expect("size"),
+                    IntSize::from_wh(self.pixmap.width(), self.pixmap.height()).expect("size"),
                 )
                 .expect("mask");
             }
@@ -360,12 +419,8 @@ impl Canvas {
         if !(dw > 0.0 && dh > 0.0) {
             return;
         }
-        let [sx, sy, sw, sh] = src_rect.unwrap_or([
-            0.0,
-            0.0,
-            src.width() as f64,
-            src.height() as f64,
-        ]);
+        let [sx, sy, sw, sh] =
+            src_rect.unwrap_or([0.0, 0.0, src.width() as f64, src.height() as f64]);
         let mut x0 = sx.round().clamp(0.0, src.width() as f64) as i32;
         let mut y0 = sy.round().clamp(0.0, src.height() as f64) as i32;
         let mut w0 = sw.round().max(1.0) as i32;
@@ -381,9 +436,9 @@ impl Canvas {
         }
         x0 = x0.max(0);
         y0 = y0.max(0);
-        let Some(crop) = src.clone_rect(
-            IntRect::from_xywh(x0, y0, w0 as u32, h0 as u32).expect("int rect"),
-        ) else {
+        let Some(crop) =
+            src.clone_rect(IntRect::from_xywh(x0, y0, w0 as u32, h0 as u32).expect("int rect"))
+        else {
             return;
         };
 
@@ -685,14 +740,9 @@ pub fn encode_jpeg(pixmap: &Pixmap, quality: u8) -> Vec<u8> {
         rgb.extend_from_slice(&px[..3]);
     }
     let mut out = Vec::new();
-    let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(
-        &mut out,
-        quality.clamp(1, 100),
-    );
-    if enc
-        .encode(&rgb, w, h, ExtendedColorType::Rgb8)
-        .is_err()
-    {
+    let mut enc =
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, quality.clamp(1, 100));
+    if enc.encode(&rgb, w, h, ExtendedColorType::Rgb8).is_err() {
         return Vec::new();
     }
     out
@@ -740,7 +790,18 @@ mod tests {
         c.save();
         c.translate(4.0, 4.0);
         c.rotate_deg(90.0);
-        c.fill_rect(-1.0, -1.0, 2.0, 2.0, CssColor { r: 255, g: 0, b: 0, a: 1.0 });
+        c.fill_rect(
+            -1.0,
+            -1.0,
+            2.0,
+            2.0,
+            CssColor {
+                r: 255,
+                g: 0,
+                b: 0,
+                a: 1.0,
+            },
+        );
         c.restore();
         assert_eq!(px(c.pixmap(), 4, 4), [255, 0, 0, 255]);
         assert_eq!(px(c.pixmap(), 0, 0), [0, 0, 0, 0]);
@@ -795,7 +856,18 @@ mod tests {
     #[test]
     fn png_and_jpeg_roundtrip() {
         let mut c = Canvas::new(8, 8);
-        c.fill_rect(0.0, 0.0, 8.0, 8.0, CssColor { r: 10, g: 200, b: 30, a: 1.0 });
+        c.fill_rect(
+            0.0,
+            0.0,
+            8.0,
+            8.0,
+            CssColor {
+                r: 10,
+                g: 200,
+                b: 30,
+                a: 1.0,
+            },
+        );
         let png = encode_png(c.pixmap());
         assert_eq!(&png[..4], &[0x89, b'P', b'N', b'G']);
         let jpg = encode_jpeg(c.pixmap(), 90);
